@@ -1,0 +1,2351 @@
+data_layer:
+  databases:
+  - id: 9a85b8ba-8499-4f1f-8b04-cfb75f55b00e
+    dialect: postgres
+    schemas:
+    - id: 64c88e58-091e-4a36-8261-2b3193d26c02
+      name: novamart
+      database_name: novamart
+      tables:
+      - id: 9acae48d-ffea-449f-b427-de7cdcbb4b66
+        name: customer
+        description: ''
+        pk:
+        - cust_id
+        type: base table
+        columns:
+        - id: 6fb934a7-ca7c-444e-a728-566ff4c22202
+          name: cust_id
+          description: Unique customer identifier used to distinguish individual records
+            in the database.
+          type: bigint
+          sample_values:
+          - 4443
+          - 212
+          - 3710
+          - 7185
+          - 5153
+          is_nullable: false
+          is_unique: true
+        - id: 1ae29ba6-29a2-4de5-9884-0d6b3c4a50e7
+          name: cust_nm
+          description: Full name of the customer stored as textual data.
+          type: text
+          sample_values:
+          - Zoe Tanaka
+          - Mateo Taylor
+          - Emma Singh
+          - Chloe Kumar
+          - Yuki Kim
+          is_nullable: false
+          is_unique: false
+        - id: bb3d484e-6d06-4cb3-93ba-99e3387aa436
+          name: email
+          description: Customer email address used for communication and account verification.
+          type: text
+          sample_values:
+          - aria.kumar4443@example.com
+          - chloe.singh212@example.com
+          - yuki.kim3710@example.com
+          - zoe.martin7185@example.com
+          - hiro.smith5153@example.com
+          is_nullable: false
+          is_unique: true
+        - id: a25d9a6f-f93d-4e03-81e4-95d6f0955215
+          name: segment_cd
+          description: Categorization code indicating whether the customer belongs
+            to B2C, B2B, or VIP segments.
+          type: text
+          sample_values:
+          - B2C
+          - B2B
+          - VIP
+          is_nullable: false
+          is_unique: false
+        - id: bf350753-7f1c-49e5-bfef-1f05ace68b5e
+          name: region_id
+          description: ''
+          type: integer
+          sample_values:
+          - 1
+          - 2
+          - 4
+          - 5
+          - 7
+          is_nullable: false
+          is_unique: false
+        - id: 1ef1a6ca-a919-4c40-a268-db6b4b24be67
+          name: signup_dt
+          description: Date when the customer originally registered or created their
+            account.
+          type: date
+          sample_values: []
+          is_nullable: false
+          is_unique: false
+        - id: 1aa12de3-b3d3-4784-8d9d-93e9b6bce229
+          name: cust_status
+          description: Current account status represented by single-character codes
+            A, I, or C.
+          type: character
+          sample_values:
+          - A
+          - I
+          - C
+          is_nullable: false
+          is_unique: false
+        - id: c1d48b44-5981-4ba0-8c68-0b7ad61396b2
+          name: is_test_acct
+          description: Boolean flag indicating whether the account is a test or production
+            instance.
+          type: boolean
+          sample_values:
+          - false
+          - true
+          is_nullable: false
+          is_unique: false
+        - id: ee7dfb23-ea73-4e06-9b74-370a0e6ef349
+          name: loyalty_tier
+          description: Customer loyalty program tier classification represented by
+            SILVER, GOLD, or PLATINUM levels.
+          type: text
+          sample_values:
+          - SILVER
+          - GOLD
+          - PLATINUM
+          is_nullable: true
+          is_unique: false
+      - id: 83911d6a-a871-415c-b79c-bfd8a54b75c5
+        name: fx_rate
+        description: ''
+        pk:
+        - currency_cd
+        - rate_dt
+        type: base table
+        columns:
+        - id: 868eaeac-090d-4e6f-8425-52c60ef30219
+          name: currency_cd
+          description: The currency code representing the monetary unit for the exchange
+            rate record.
+          type: character
+          sample_values:
+          - GBP
+          - SGD
+          - EUR
+          - USD
+          - INR
+          - JPY
+          - CAD
+          - AUD
+          is_nullable: false
+          is_unique: false
+        - id: 2b2516df-9dde-43b1-8730-19e176e92dc2
+          name: rate_dt
+          description: The date on which the exchange rate was recorded.
+          type: date
+          sample_values: []
+          is_nullable: false
+          is_unique: false
+        - id: 6dd415c0-d15b-4238-8b7c-3d0c5bcea928
+          name: usd_per_unit
+          description: The numeric exchange rate expressed as the amount of USD per
+            unit of the specified currency.
+          type: numeric
+          sample_values:
+          - 1.291761
+          - 1.29212
+          - 1.155443
+          - 1.141254
+          - 0.736449
+          is_nullable: false
+          is_unique: true
+      - id: 13eb320e-25b4-4faf-96fd-4256710ed96e
+        name: inventory_snapshot
+        description: ''
+        pk:
+        - snapshot_dt
+        - warehouse_id
+        - prod_id
+        type: base table
+        columns:
+        - id: 3a04e869-5313-45fe-ae18-510ff055f64c
+          name: snapshot_dt
+          description: The date on which the inventory snapshot was captured.
+          type: date
+          sample_values: []
+          is_nullable: false
+          is_unique: false
+        - id: 273a8f12-e173-4992-bc19-eb4dfaca2e4e
+          name: warehouse_id
+          description: ''
+          type: integer
+          sample_values:
+          - 1
+          - 2
+          - 3
+          is_nullable: false
+          is_unique: false
+        - id: 18048e7a-71b3-49a9-95f2-b20d82c86137
+          name: prod_id
+          description: ''
+          type: bigint
+          sample_values:
+          - 6
+          - 10
+          - 18
+          - 26
+          - 30
+          is_nullable: false
+          is_unique: false
+        - id: 82e32033-eec5-4299-9610-f3b3f392f908
+          name: on_hand_qty
+          description: The total quantity of inventory currently available in stock.
+          type: integer
+          sample_values:
+          - 0
+          - 275
+          - 122
+          - 268
+          - 149
+          is_nullable: false
+          is_unique: false
+        - id: ff06e30c-099b-4bcd-a896-f0bd3496b74f
+          name: reserved_qty
+          description: The quantity of inventory currently allocated or set aside
+            for pending orders.
+          type: integer
+          sample_values:
+          - 0
+          - 2
+          - 20
+          - 11
+          - 15
+          is_nullable: false
+          is_unique: false
+      - id: 7209f47e-bec0-4e68-81a5-7b026f0a01e9
+        name: payment
+        description: ''
+        pk:
+        - payment_id
+        type: base table
+        columns:
+        - id: c5ee1d5f-08f7-4d1a-9214-87f168030676
+          name: payment_id
+          description: A unique identifier for each payment transaction in the system.
+          type: bigint
+          sample_values:
+          - 4443
+          - 17195
+          - 22363
+          - 67234
+          - 68247
+          is_nullable: false
+          is_unique: true
+        - id: 142e550d-74dd-4e0e-84bf-800d9f134f2e
+          name: order_id
+          description: ''
+          type: bigint
+          sample_values:
+          - 9834
+          - 62379
+          - 3786
+          - 14686
+          - 19049
+          is_nullable: false
+          is_unique: true
+        - id: 0a2e98ae-c1b8-429c-a39d-72802033a54c
+          name: pay_method
+          description: The payment method used for the transaction, such as credit
+            card, PayPal, gift card, or wire transfer.
+          type: text
+          sample_values:
+          - CARD
+          - PAYPAL
+          - GIFTCARD
+          - WIRE
+          is_nullable: false
+          is_unique: false
+        - id: 87a2efa2-a435-454c-81f3-2452964343df
+          name: pay_amt_lcl
+          description: The payment amount in the local currency of the transaction.
+          type: numeric
+          sample_values:
+          - 2517.84
+          - 175.79
+          - 49.44
+          - 1569.96
+          - 93.02
+          is_nullable: false
+          is_unique: true
+        - id: 699c4a4c-42da-428d-804e-d4342cad837a
+          name: pay_status
+          description: The current status of the payment, indicating whether it was
+            captured, failed, or voided.
+          type: text
+          sample_values:
+          - CAPTURED
+          - FAILED
+          - VOIDED
+          is_nullable: false
+          is_unique: false
+        - id: 56570d61-c33d-4022-a8b4-3efac9fd4392
+          name: pay_ts
+          description: The timestamp indicating when the payment transaction occurred.
+          type: timestamp without time zone
+          sample_values: []
+          is_nullable: false
+          is_unique: true
+      - id: 4db0060c-8e6f-4e26-8908-f156355fd28f
+        name: product
+        description: ''
+        pk:
+        - prod_id
+        type: base table
+        columns:
+        - id: 06f2c38c-d44b-4c1e-b01b-b2cc3249b63f
+          name: prod_id
+          description: A unique numeric identifier for each product in the catalog.
+          type: bigint
+          sample_values:
+          - 212
+          - 389
+          - 529
+          - 22
+          - 537
+          is_nullable: false
+          is_unique: true
+        - id: 7cde1a99-c4a0-4e6e-9808-0f02c8431f88
+          name: sku
+          description: A text-based stock keeping unit used to identify and track
+            specific product variants.
+          type: text
+          sample_values:
+          - NM-KID-00212
+          - NM-SMA-00389
+          - NM-WEA-00529
+          - NM-ACC-00022
+          - NM-DEC-00537
+          is_nullable: false
+          is_unique: true
+        - id: a16abee8-73ad-4f2a-9872-f4832c386854
+          name: prod_nm
+          description: The full business name assigned to each product model.
+          type: text
+          sample_values:
+          - NovaMart Flex Kid 212
+          - NovaMart Mini Wearable 529
+          - NovaMart Mini Accessorie 22
+          - NovaMart Zen Decor 537
+          is_nullable: false
+          is_unique: true
+        - id: 534f83b9-b780-4d4f-ace4-0c544fda4267
+          name: cat_id
+          description: ''
+          type: integer
+          sample_values:
+          - 14
+          - 20
+          - 16
+          - 19
+          - 9
+          is_nullable: false
+          is_unique: false
+        - id: aa33fcb0-ce49-4ec0-b05c-61f9abe40cfe
+          name: list_price_usd
+          description: The standard retail price of the product in US dollars.
+          type: numeric
+          sample_values:
+          - 8.58
+          - 25.67
+          - 101.45
+          - 44.26
+          - 35.42
+          is_nullable: false
+          is_unique: true
+        - id: 458d9ba4-9f70-4836-8d7c-16f3ad2bd4a6
+          name: std_cost_usd
+          description: The standard unit cost of the product in US dollars.
+          type: numeric
+          sample_values:
+          - 14.82
+          - 15.11
+          - 49.24
+          - 7.16
+          - 51.47
+          is_nullable: false
+          is_unique: true
+        - id: 937d369b-0d16-4daf-b6de-fe421e498ab0
+          name: launch_dt
+          description: The date when the product was first made available for sale.
+          type: date
+          sample_values: []
+          is_nullable: false
+          is_unique: false
+        - id: e33905ba-60be-4fa1-a9fe-917d7fb1ef99
+          name: discontinued_flg
+          description: A flag indicating whether the product has been discontinued,
+            with 'Y' meaning yes and 'N' meaning no.
+          type: character
+          sample_values:
+          - N
+          - Y
+          is_nullable: false
+          is_unique: false
+      - id: 093f16c1-9538-4e43-9ca4-55ae7c7fa880
+        name: product_category
+        description: ''
+        pk:
+        - cat_id
+        type: base table
+        columns:
+        - id: 6b2dbeed-77f2-47e5-81f4-11a0862c71b5
+          name: cat_id
+          description: A unique numeric identifier for each product category, used
+            to distinguish categories such as Wearables, Electronics, Decor, Men,
+            and Beauty.
+          type: integer
+          sample_values:
+          - 5
+          - 1
+          - 11
+          - 13
+          - 21
+          is_nullable: false
+          is_unique: true
+        - id: e3b49890-1e6c-4700-9728-f48f588d1e9e
+          name: cat_nm
+          description: The textual name of the product category, representing business
+            categories like Wearables, Electronics, Decor, Men, and Beauty.
+          type: text
+          sample_values:
+          - Wearables
+          - Electronics
+          - Decor
+          - Men
+          - Beauty
+          is_nullable: false
+          is_unique: true
+        - id: bc8e760a-ccb9-46d2-97c6-c1c14d51265a
+          name: parent_cat_id
+          description: Identifies the parent category to which a product or item belongs,
+            referencing a hierarchical category structure.
+          type: integer
+          sample_values:
+          - 1
+          - 7
+          - 12
+          - 17
+          - 21
+          is_nullable: true
+          is_unique: false
+      - id: dcba6af6-0666-4496-b86e-7085b4784d99
+        name: product_review
+        description: ''
+        pk:
+        - review_id
+        type: base table
+        columns:
+        - id: 93cbc010-0532-4154-83a6-8bce2d2807b1
+          name: review_id
+          description: A unique identifier for each customer review record in the
+            database.
+          type: bigint
+          sample_values:
+          - 4443
+          - 17195
+          - 212
+          - 19660
+          - 16223
+          is_nullable: false
+          is_unique: true
+        - id: a96bd850-915c-49fe-8e69-794ee387c682
+          name: prod_id
+          description: ''
+          type: bigint
+          sample_values:
+          - 352
+          - 440
+          - 121
+          - 10
+          - 590
+          is_nullable: false
+          is_unique: false
+        - id: 8a6cd407-c9eb-49e0-8011-19231d76b2c2
+          name: cust_id
+          description: ''
+          type: bigint
+          sample_values:
+          - 3593
+          - 5920
+          - 5598
+          - 5366
+          - 5081
+          is_nullable: false
+          is_unique: false
+        - id: 4c6befec-c50c-43fa-afdb-b6ac46528eb4
+          name: rating
+          description: The star rating (1 to 5) assigned by a customer to a product
+            or service.
+          type: smallint
+          sample_values:
+          - 5
+          - 4
+          - 3
+          - 1
+          - 2
+          is_nullable: false
+          is_unique: false
+        - id: d60b378a-f0ea-4b23-8f1c-88f3e36949e1
+          name: review_ts
+          description: The exact date and time when the review was submitted.
+          type: timestamp without time zone
+          sample_values: []
+          is_nullable: false
+          is_unique: true
+        - id: b48a252f-2b3e-4990-b416-07562297fe6b
+          name: is_verified_purchase
+          description: A flag indicating whether the reviewer purchased the item through
+            the verified channel.
+          type: boolean
+          sample_values:
+          - true
+          - false
+          is_nullable: false
+          is_unique: false
+      - id: 65ef1ff8-ace6-4998-b323-6489a50aaaf4
+        name: promotion
+        description: ''
+        pk:
+        - promo_id
+        type: base table
+        columns:
+        - id: 2afc72b0-e48a-470b-8f02-4e0ead42a1b6
+          name: promo_id
+          description: A unique numeric identifier for each promotional offer.
+          type: integer
+          sample_values:
+          - 5
+          - 1
+          - 11
+          - 29
+          - 13
+          is_nullable: false
+          is_unique: true
+        - id: d1dddc58-ff89-44a5-a3f4-ba9a424db6bc
+          name: promo_cd
+          description: A text code uniquely identifying each promotional offer.
+          type: text
+          sample_values:
+          - PROMO005
+          - PROMO001
+          - PROMO011
+          - PROMO029
+          - PROMO013
+          is_nullable: false
+          is_unique: true
+        - id: 39e59c01-81f9-4775-a95a-18b4963daf05
+          name: promo_type
+          description: The category or mechanism of the promotion, such as percentage
+            off, buy-one-get-one, or free shipping.
+          type: text
+          sample_values:
+          - PCT_OFF
+          - BOGO
+          - FREE_SHIP
+          is_nullable: false
+          is_unique: false
+        - id: 639fed1b-497d-4599-831f-719f68d653e2
+          name: disc_pct
+          description: The discount percentage applied to the order.
+          type: numeric
+          sample_values:
+          - 25
+          - 10
+          - 5
+          - 20
+          - 15
+          is_nullable: true
+          is_unique: false
+        - id: ae0f8752-aeac-4935-b5bb-de0d9c3dbea9
+          name: start_dt
+          description: The date when the promotion becomes active.
+          type: date
+          sample_values: []
+          is_nullable: false
+          is_unique: true
+        - id: cdf14d32-924b-4562-ade7-faf510a76b5f
+          name: end_dt
+          description: The date when the promotion expires.
+          type: date
+          sample_values: []
+          is_nullable: false
+          is_unique: true
+      - id: 9d4b2f4f-cacc-4e3e-b62e-2934e36810d0
+        name: ref_channel
+        description: ''
+        pk:
+        - channel_id
+        type: base table
+        columns:
+        - id: 9f99cc5e-ff65-4a93-af33-6d618b59eeea
+          name: channel_id
+          description: A unique numeric identifier for each sales channel, used to
+            distinguish between different distribution methods.
+          type: integer
+          sample_values:
+          - 1
+          - 4
+          - 2
+          - 3
+          is_nullable: false
+          is_unique: true
+        - id: ef594c7a-3193-4f8f-bd5e-25fac60cedd2
+          name: channel_cd
+          description: A short text code representing the type of sales channel, such
+            as Web, Marketplace, App, or Store.
+          type: text
+          sample_values:
+          - WEB
+          - MKTPL
+          - APP
+          - STORE
+          is_nullable: false
+          is_unique: true
+        - id: bc38c77d-a95d-4fdb-9225-71c8bc0d2ab6
+          name: channel_desc
+          description: A human-readable description of the sales channel, mapping
+            codes like WEB to terms like Website.
+          type: text
+          sample_values:
+          - Website
+          - Third-party marketplace
+          - Mobile app
+          - Retail store POS
+          is_nullable: false
+          is_unique: true
+      - id: c8baa07d-50c0-4a2c-be26-5066794daf68
+        name: ref_region
+        description: ''
+        pk:
+        - region_id
+        type: base table
+        columns:
+        - id: 52ae4388-3739-47a1-9091-e3e12cabd3fc
+          name: region_id
+          description: A unique numeric identifier for each sales region.
+          type: integer
+          sample_values:
+          - 5
+          - 1
+          - 6
+          - 7
+          - 9
+          is_nullable: false
+          is_unique: true
+        - id: 0dd42107-3566-49f8-bd9c-28f1eb97aa84
+          name: region_nm
+          description: The textual name identifying each sales region.
+          type: text
+          sample_values:
+          - Germany
+          - US East
+          - France
+          - Japan
+          - India
+          is_nullable: false
+          is_unique: true
+        - id: 5905a9b3-54d7-4c93-affa-fa15ee935ddf
+          name: country_cd
+          description: A short code representing the country associated with each
+            sales region.
+          type: character
+          sample_values:
+          - US
+          - DE
+          - FR
+          - JP
+          - IN
+          is_nullable: false
+          is_unique: false
+        - id: 690fd1c7-f858-4f67-93c9-8cce74153942
+          name: sales_territory
+          description: The high-level geographic sales territory grouping for each
+            region.
+          type: text
+          sample_values:
+          - APAC
+          - EMEA
+          - NA
+          is_nullable: false
+          is_unique: false
+      - id: 5cc39601-1c5c-4397-9edf-08032a538e8c
+        name: refund
+        description: ''
+        pk:
+        - refund_id
+        type: base table
+        columns:
+        - id: 39fc37d4-5f9e-4767-87ca-72822bf46d05
+          name: refund_id
+          description: A unique identifier for each refund transaction processed in
+            the system.
+          type: bigint
+          sample_values:
+          - 4443
+          - 212
+          - 11546
+          - 10551
+          - 8937
+          is_nullable: false
+          is_unique: true
+        - id: 1d587c09-9d78-4e23-aa2c-4779cf318c6b
+          name: order_id
+          description: ''
+          type: bigint
+          sample_values:
+          - 65949
+          - 18768
+          - 72118
+          - 10252
+          - 6486
+          is_nullable: false
+          is_unique: false
+        - id: 2162ef02-cd9b-4236-bfe0-a3c10677ed39
+          name: line_id
+          description: ''
+          type: bigint
+          sample_values:
+          - 68416
+          - 3346
+          - 180372
+          - 164563
+          - 140471
+          is_nullable: true
+          is_unique: true
+        - id: 761b3f6d-8e63-4ef6-99cf-ec56d273aeb8
+          name: refund_amt_lcl
+          description: The monetary amount of the refund in the local currency associated
+            with the transaction.
+          type: numeric
+          sample_values:
+          - 66.56
+          - 58.47
+          - 63.1
+          - 39.42
+          - 16.42
+          is_nullable: false
+          is_unique: true
+        - id: 60eee8b1-d72c-4532-a155-b1fc7735270c
+          name: refund_ts
+          description: The exact date and time when the refund was recorded in the
+            database.
+          type: timestamp without time zone
+          sample_values: []
+          is_nullable: false
+          is_unique: true
+        - id: 9292d960-7519-4325-8477-2621e196d341
+          name: reason_cd
+          description: A categorical code indicating the business reason for the refund,
+            such as damaged goods or incorrect item.
+          type: text
+          sample_values:
+          - DAMAGED
+          - LATE
+          - WRONG_ITEM
+          - NOT_NEEDED
+          is_nullable: false
+          is_unique: false
+      - id: 03590945-238b-4cff-bf0a-dc2d80ef9a69
+        name: sales_order
+        description: ''
+        pk:
+        - order_id
+        type: base table
+        columns:
+        - id: 999f8999-a996-493c-bc77-80e9a7305d4b
+          name: order_id
+          description: A unique identifier for each sales transaction in the system.
+          type: bigint
+          sample_values:
+          - 4443
+          - 17195
+          - 22363
+          - 67234
+          - 68247
+          is_nullable: false
+          is_unique: true
+        - id: 696e9947-b46c-4c2e-b209-d472e462fd29
+          name: cust_id
+          description: ''
+          type: bigint
+          sample_values:
+          - 665
+          - 5307
+          - 3297
+          - 1591
+          - 5311
+          is_nullable: false
+          is_unique: false
+        - id: 27628481-93b0-4fce-ad35-55e3dfe5c166
+          name: channel_id
+          description: ''
+          type: integer
+          sample_values:
+          - 1
+          - 2
+          - 3
+          - 4
+          is_nullable: false
+          is_unique: false
+        - id: 15a08d14-ad40-4300-9b94-54cae65d155e
+          name: promo_id
+          description: ''
+          type: integer
+          sample_values:
+          - 2
+          - 39
+          - 22
+          - 20
+          - 37
+          is_nullable: true
+          is_unique: false
+        - id: 4a7a823d-ddaa-4299-bade-74a0303be017
+          name: order_ts
+          description: The timestamp indicating when the order was placed.
+          type: timestamp without time zone
+          sample_values: []
+          is_nullable: false
+          is_unique: true
+        - id: 994fc5ae-0beb-4e12-873e-5aad6baa7b8b
+          name: order_status
+          description: The current lifecycle state of the order, such as SHIPPED,
+            DELIVERED, or CANCELLED.
+          type: text
+          sample_values:
+          - DELIVERED
+          - CANCELLED
+          - RETURNED
+          - SHIPPED
+          - PAID
+          is_nullable: false
+          is_unique: false
+        - id: c680df67-2ac1-49ba-bc32-3e1c14929d98
+          name: currency_cd
+          description: The monetary currency code associated with the order's financial
+            totals.
+          type: character
+          sample_values:
+          - USD
+          - EUR
+          - GBP
+          - JPY
+          - INR
+          is_nullable: false
+          is_unique: false
+        - id: 0682088b-0826-440c-a650-6d244719dcdf
+          name: ship_region_id
+          description: ''
+          type: integer
+          sample_values:
+          - 2
+          - 1
+          - 4
+          - 5
+          - 7
+          is_nullable: false
+          is_unique: false
+        - id: cff9b13a-7434-4a63-9589-497f85d884d6
+          name: total_amt
+          description: The total monetary amount of the order, inclusive of all items
+            and fees.
+          type: numeric
+          sample_values:
+          - 63.36
+          - 962.23
+          - 34.16
+          - 1508.32
+          - 1370.07
+          is_nullable: false
+          is_unique: true
+        - id: 68c21d9a-16de-4c0b-a08b-3d28f5ae49dd
+          name: tax_amt
+          description: The tax amount calculated and applied to the order.
+          type: numeric
+          sample_values:
+          - 0
+          - 2.15
+          - 22.92
+          - 38.78
+          - 4.88
+          is_nullable: false
+          is_unique: false
+        - id: 06ece88e-0a8d-4405-b398-1b44efd16987
+          name: shipping_fee
+          description: The shipping cost charged for the order.
+          type: numeric
+          sample_values:
+          - 0
+          - 7.99
+          - 7.52
+          - 7.58
+          - 7.88
+          is_nullable: false
+          is_unique: false
+      - id: 1e4863e0-e96b-40fc-ae4e-03b97a6397a9
+        name: sales_order_line
+        description: ''
+        pk:
+        - line_id
+        type: base table
+        columns:
+        - id: 72a62b5e-a9a0-4cf0-8837-af2e6551cc83
+          name: line_id
+          description: line_id is a bigint that uniquely identifies each transaction
+            line item, with sample values such as 4443, 17195, and 22363.
+          type: bigint
+          sample_values:
+          - 4443
+          - 17195
+          - 22363
+          - 102397
+          - 148060
+          is_nullable: false
+          is_unique: true
+        - id: e185990a-de1e-4461-be52-3fe445b43936
+          name: order_id
+          description: ''
+          type: bigint
+          sample_values:
+          - 72165
+          - 5088
+          - 38253
+          - 10007
+          - 17876
+          is_nullable: false
+          is_unique: true
+        - id: 090ca429-b6cc-4605-a786-c349c61d1fd8
+          name: prod_id
+          description: ''
+          type: bigint
+          sample_values:
+          - 352
+          - 440
+          - 10
+          - 121
+          - 590
+          is_nullable: false
+          is_unique: false
+        - id: 6efbc413-4542-45a5-a3a0-2c51c5cd06ca
+          name: qty
+          description: qty is an integer representing the quantity of items sold per
+            line, with sample values such as 1, 2, and 5.
+          type: integer
+          sample_values:
+          - 1
+          - 2
+          - 5
+          - 3
+          - 4
+          is_nullable: false
+          is_unique: false
+        - id: fc35896e-c485-4c93-a158-b6059091abcc
+          name: unit_price_lcl
+          description: unit_price_lcl is a numeric field storing the local currency
+            unit price for each line, with sample values such as 66.1, 18.94, and
+            322.4.
+          type: numeric
+          sample_values:
+          - 66.1
+          - 18.94
+          - 322.4
+          - 53.84
+          - 75.26
+          is_nullable: false
+          is_unique: true
+        - id: 13ab9095-a1ac-43aa-a154-6e65b9c2e671
+          name: line_disc_lcl
+          description: line_disc_lcl is a numeric field storing the local currency
+            discount amount applied to each line, with sample values such as 0, 7.29,
+            and 11024.01.
+          type: numeric
+          sample_values:
+          - 0
+          - 7.29
+          - 11024.01
+          - 66.78
+          - 105.86
+          is_nullable: false
+          is_unique: false
+      - id: 69193095-77bd-4d66-a6bd-eceee003dc98
+        name: shipment
+        description: ''
+        pk:
+        - shipment_id
+        type: base table
+        columns:
+        - id: dc4aa138-af1d-40cd-b9b0-ea2fc3e915a8
+          name: shipment_id
+          description: A unique identifier for each shipment record, represented as
+            a 64-bit integer.
+          type: bigint
+          sample_values:
+          - 4443
+          - 17195
+          - 22363
+          - 67234
+          - 68247
+          is_nullable: false
+          is_unique: true
+        - id: 23bfe61c-9d63-42ab-8913-332ba4e6e911
+          name: order_id
+          description: ''
+          type: bigint
+          sample_values:
+          - 4761
+          - 18485
+          - 24039
+          - 72309
+          - 73396
+          is_nullable: false
+          is_unique: true
+        - id: fe1bf852-c869-44c8-938e-40d910bff41f
+          name: warehouse_id
+          description: ''
+          type: integer
+          sample_values:
+          - 1
+          - 2
+          - 5
+          - 6
+          - 4
+          is_nullable: false
+          is_unique: false
+        - id: 7afd6418-a7a4-4418-afb2-4b9c67336beb
+          name: carrier_cd
+          description: The shipping carrier responsible for transporting the goods,
+            identified by a short alphanumeric code.
+          type: text
+          sample_values:
+          - USPS
+          - YAMATO
+          - UPS
+          - AUSPOST
+          - ROYALMAIL
+          is_nullable: false
+          is_unique: false
+        - id: 1a209faf-fd3b-4fa4-8d93-c25deba1d733
+          name: shipped_ts
+          description: The timestamp indicating when the shipment was dispatched from
+            the origin.
+          type: timestamp without time zone
+          sample_values: []
+          is_nullable: false
+          is_unique: true
+        - id: c53d04fe-e777-4722-82cf-6eeb0465d57b
+          name: delivered_ts
+          description: The timestamp indicating when the shipment was successfully
+            delivered to the destination.
+          type: timestamp without time zone
+          sample_values: []
+          is_nullable: true
+          is_unique: true
+        - id: 757ea8d8-cbca-41c5-a31b-77777016d43c
+          name: ship_cost_usd
+          description: The monetary cost of shipping the goods, expressed in US dollars
+            with decimal precision.
+          type: numeric
+          sample_values:
+          - 16.7
+          - 29.67
+          - 10.53
+          - 24.15
+          - 45.23
+          is_nullable: false
+          is_unique: false
+      - id: d5a50ec7-5d8e-40e4-96b0-31141b8b3f88
+        name: support_ticket
+        description: ''
+        pk:
+        - ticket_id
+        type: base table
+        columns:
+        - id: 439b27d9-4b82-432c-992a-58b6ed792d7a
+          name: ticket_id
+          description: A unique identifier for each support ticket in the system.
+          type: bigint
+          sample_values:
+          - 4443
+          - 212
+          - 8937
+          - 3710
+          - 8899
+          is_nullable: false
+          is_unique: true
+        - id: c2272260-47ca-4b44-bb79-cb038773957e
+          name: cust_id
+          description: ''
+          type: bigint
+          sample_values:
+          - 3012
+          - 871
+          - 405
+          - 6142
+          - 919
+          is_nullable: false
+          is_unique: false
+        - id: 7c562b29-965c-4fef-ad89-3f37e8c71eec
+          name: order_id
+          description: ''
+          type: bigint
+          sample_values:
+          - 20556
+          - 77389
+          - 78836
+          - 66348
+          - 16647
+          is_nullable: true
+          is_unique: true
+        - id: c98261c4-44c1-4001-8731-3996319ff5a2
+          name: opened_ts
+          description: The timestamp indicating when the support ticket was initially
+            created.
+          type: timestamp without time zone
+          sample_values: []
+          is_nullable: false
+          is_unique: true
+        - id: 97514365-caf3-40ab-842c-506b4c259087
+          name: resolved_ts
+          description: The timestamp indicating when the support ticket was resolved
+            or closed.
+          type: timestamp without time zone
+          sample_values: []
+          is_nullable: true
+          is_unique: true
+        - id: d6083c7d-b671-4f5e-88f4-004d1bbd9cbd
+          name: priority_cd
+          description: A text code representing the urgency level of the ticket, with
+            P1 being the highest priority.
+          type: text
+          sample_values:
+          - P3
+          - P2
+          - P1
+          is_nullable: false
+          is_unique: false
+        - id: 16ccfa45-a4ef-4845-8f26-e0f2c695c8c4
+          name: ticket_status
+          description: The current lifecycle state of the ticket, such as OPEN, PENDING,
+            RESOLVED, or CLOSED_NO_ACTION.
+          type: text
+          sample_values:
+          - RESOLVED
+          - CLOSED_NO_ACTION
+          - PENDING
+          - OPEN
+          is_nullable: false
+          is_unique: false
+        - id: efb782f9-3397-402a-a788-d48ebc03afa7
+          name: csat_score
+          description: A numerical score representing customer satisfaction with the
+            support interaction, ranging from 1 to 5.
+          type: smallint
+          sample_values:
+          - 4
+          - 5
+          - 3
+          - 2
+          - 1
+          is_nullable: true
+          is_unique: false
+      - id: d3294109-77ee-4863-803c-12d974e75ffe
+        name: warehouse
+        description: ''
+        pk:
+        - warehouse_id
+        type: base table
+        columns:
+        - id: 19a6ecea-d85e-4206-8837-40c73b02a835
+          name: warehouse_id
+          description: A unique numeric identifier for each warehouse location.
+          type: integer
+          sample_values:
+          - 5
+          - 1
+          - 6
+          - 4
+          - 2
+          is_nullable: false
+          is_unique: true
+        - id: 64f720e4-f68f-4f91-9819-7e92168adff3
+          name: wh_cd
+          description: A text code representing the warehouse's regional or operational
+            designation.
+          type: text
+          sample_values:
+          - WH-JP
+          - WH-NJ
+          - WH-SG
+          - WH-DE
+          - WH-NV
+          is_nullable: false
+          is_unique: true
+        - id: 9cffc1de-1def-4de1-9a64-104488c59e0f
+          name: wh_nm
+          description: The human-readable name of the warehouse facility.
+          type: text
+          sample_values:
+          - Chiba Hub
+          - Newark Fulfillment
+          - Tuas Hub
+          - Leipzig Hub
+          - Reno Fulfillment
+          is_nullable: false
+          is_unique: true
+        - id: 194638de-86a6-4b6b-8167-2c5d099b1608
+          name: region_id
+          description: ''
+          type: integer
+          sample_values:
+          - 7
+          - 1
+          - 10
+          - 5
+          - 2
+          is_nullable: false
+          is_unique: true
+  foreign_keys:
+  - source_column_id: bc8e760a-ccb9-46d2-97c6-c1c14d51265a
+    target_column_id: 6b2dbeed-77f2-47e5-81f4-11a0862c71b5
+  - source_column_id: e185990a-de1e-4461-be52-3fe445b43936
+    target_column_id: 999f8999-a996-493c-bc77-80e9a7305d4b
+  - source_column_id: 8a6cd407-c9eb-49e0-8011-19231d76b2c2
+    target_column_id: 6fb934a7-ca7c-444e-a728-566ff4c22202
+  - source_column_id: 1d587c09-9d78-4e23-aa2c-4779cf318c6b
+    target_column_id: 999f8999-a996-493c-bc77-80e9a7305d4b
+  - source_column_id: fe1bf852-c869-44c8-938e-40d910bff41f
+    target_column_id: 19a6ecea-d85e-4206-8837-40c73b02a835
+  - source_column_id: 0682088b-0826-440c-a650-6d244719dcdf
+    target_column_id: 52ae4388-3739-47a1-9091-e3e12cabd3fc
+  - source_column_id: 18048e7a-71b3-49a9-95f2-b20d82c86137
+    target_column_id: 06f2c38c-d44b-4c1e-b01b-b2cc3249b63f
+  - source_column_id: 194638de-86a6-4b6b-8167-2c5d099b1608
+    target_column_id: 52ae4388-3739-47a1-9091-e3e12cabd3fc
+  - source_column_id: 696e9947-b46c-4c2e-b209-d472e462fd29
+    target_column_id: 6fb934a7-ca7c-444e-a728-566ff4c22202
+  - source_column_id: bf350753-7f1c-49e5-bfef-1f05ace68b5e
+    target_column_id: 52ae4388-3739-47a1-9091-e3e12cabd3fc
+  - source_column_id: a96bd850-915c-49fe-8e69-794ee387c682
+    target_column_id: 06f2c38c-d44b-4c1e-b01b-b2cc3249b63f
+  - source_column_id: 090ca429-b6cc-4605-a786-c349c61d1fd8
+    target_column_id: 06f2c38c-d44b-4c1e-b01b-b2cc3249b63f
+  - source_column_id: 534f83b9-b780-4d4f-ace4-0c544fda4267
+    target_column_id: 6b2dbeed-77f2-47e5-81f4-11a0862c71b5
+  - source_column_id: 273a8f12-e173-4992-bc19-eb4dfaca2e4e
+    target_column_id: 19a6ecea-d85e-4206-8837-40c73b02a835
+  - source_column_id: 2162ef02-cd9b-4236-bfe0-a3c10677ed39
+    target_column_id: 72a62b5e-a9a0-4cf0-8837-af2e6551cc83
+  - source_column_id: 7c562b29-965c-4fef-ad89-3f37e8c71eec
+    target_column_id: 999f8999-a996-493c-bc77-80e9a7305d4b
+  - source_column_id: 27628481-93b0-4fce-ad35-55e3dfe5c166
+    target_column_id: 9f99cc5e-ff65-4a93-af33-6d618b59eeea
+  - source_column_id: 23bfe61c-9d63-42ab-8913-332ba4e6e911
+    target_column_id: 999f8999-a996-493c-bc77-80e9a7305d4b
+  - source_column_id: c2272260-47ca-4b44-bb79-cb038773957e
+    target_column_id: 6fb934a7-ca7c-444e-a728-566ff4c22202
+  - source_column_id: 15a08d14-ad40-4300-9b94-54cae65d155e
+    target_column_id: 2afc72b0-e48a-470b-8f02-4e0ead42a1b6
+  - source_column_id: 142e550d-74dd-4e0e-84bf-800d9f134f2e
+    target_column_id: 999f8999-a996-493c-bc77-80e9a7305d4b
+  joins: []
+semantic_layer:
+  terms:
+  - id: 6169d3ca-4c54-4347-8b62-8227be2c212a
+    name: Customer (novamart.novamart.customer)
+    description: 'Core customer account information and lifecycle data.
+
+
+      Certified business rules: A NovaMart customer. Rows with is_test_acct = true
+      are internal QA/load-test accounts and must be excluded from every business
+      metric. cust_status is a CRM flag (A=active profile, I=inactive, C=closed) and
+      is NOT the definition of an active customer; see the Active Customer filter.
+      region_id is the customer''s home/billing region.'
+    generation_status: generated
+    generation_note: null
+    represents:
+    - 9acae48d-ffea-449f-b427-de7cdcbb4b66
+    columns_attributes:
+    - id: 204ace86-28a0-4edb-919d-99c58d12c16c
+      name: Customer Name
+      description: Stores the customer's full name as textual data.
+      column_id: 1ae29ba6-29a2-4de5-9884-0d6b3c4a50e7
+    - id: 3218e6ce-3123-4ca9-95d3-6e22855ae178
+      name: Is Test Account
+      description: Flags whether the account is a test or production instance, with
+        sample values of False or True.
+      column_id: c1d48b44-5981-4ba0-8c68-0b7ad61396b2
+    - id: 35366819-1383-4ecc-9eaf-def09704a01a
+      name: Customer Email
+      description: Records the customer's email address used for communication and
+        account verification, formatted as a standard email string.
+      column_id: bb3d484e-6d06-4cb3-93ba-99e3387aa436
+    - id: 5f1853ee-61db-4ca1-99b2-707fe67a0678
+      name: Customer Status
+      description: Indicates the current account status using single-character codes
+        A, I, or C.
+      column_id: 1aa12de3-b3d3-4784-8d9d-93e9b6bce229
+    - id: 7285a8f7-16d5-4797-abd2-25cd4fd7661d
+      name: Customer Segment
+      description: Categorizes the customer as B2C, B2B, or VIP based on their segment
+        code.
+      column_id: a25d9a6f-f93d-4e03-81e4-95d6f0955215
+    - id: 773a9529-27d9-43c1-a388-4fc2e226a69f
+      name: Customer ID
+      description: Identifies the customer who placed the order, linked across product
+        reviews, sales orders, and support tickets.
+      column_id: 6fb934a7-ca7c-444e-a728-566ff4c22202
+    - id: 92c875ff-fcaa-4d68-935a-1f196d6d7ac4
+      name: Customer Loyalty Tier
+      description: Classifies the customer into SILVER, GOLD, or PLATINUM loyalty
+        program tiers.
+      column_id: ee7dfb23-ea73-4e06-9b74-370a0e6ef349
+    - id: ad9b7592-8e97-47f9-88bf-603d3effb8ae
+      name: Customer Signup Date
+      description: Records the date the customer originally registered, formatted
+        as YYYY-MM-DD.
+      column_id: 1ef1a6ca-a919-4c40-a268-db6b4b24be67
+  - id: 66244e08-675b-49ee-bf91-b55ff51b47f5
+    name: FX Rate
+    description: 'Exchange rate information for currency conversion.
+
+
+      Certified business rules: Daily currency conversion: amount_usd = amount_lcl
+      * usd_per_unit, joined on currency_cd and rate_dt = the order date (CAST(order_ts
+      AS DATE)).'
+    generation_status: generated
+    generation_note: null
+    represents:
+    - 83911d6a-a871-415c-b79c-bfd8a54b75c5
+    columns_attributes:
+    - id: 3181074e-da23-4474-80ba-e1b3cf483f5c
+      name: USD Per Unit
+      description: Specifies the amount of USD equivalent to one unit of the given
+        currency.
+      column_id: 6dd415c0-d15b-4238-8b7c-3d0c5bcea928
+    - id: 3a19e3aa-00c8-44bb-8c48-21f71e6a28d8
+      name: Currency Code
+      description: Identifies the monetary unit associated with the exchange rate
+        record.
+      column_id: 868eaeac-090d-4e6f-8425-52c60ef30219
+    - id: f9e06f21-293d-44d2-bec9-1712f39dd232
+      name: Rate Date
+      description: Records the specific date on which the exchange rate was captured.
+      column_id: 2b2516df-9dde-43b1-8730-19e176e92dc2
+  - id: e948d1fe-bf0c-43e1-98e3-f486d70f08f4
+    name: Inventory Snapshot
+    description: 'A record of inventory levels captured at a specific point in time.
+
+
+      Certified business rules: Monthly inventory snapshots (1st of each month). Quantities
+      are point-in-time balances: never sum across snapshot dates. Current inventory
+      = the latest snapshot_dt only. Available units = on_hand_qty - reserved_qty.'
+    generation_status: generated
+    generation_note: null
+    represents:
+    - 13eb320e-25b4-4faf-96fd-4256710ed96e
+    columns_attributes:
+    - id: 181347ca-8530-45de-9beb-47e0d0765d4f
+      name: Reserved Quantity
+      description: The reserved_qty column indicates the number of inventory units
+        allocated or set aside for pending orders at the time of the snapshot.
+      column_id: ff06e30c-099b-4bcd-a896-f0bd3496b74f
+    - id: 3a3ab067-1b3b-4d1b-a657-acf346fd2b13
+      name: Snapshot Date
+      description: The snapshot_dt column records the calendar date when the inventory
+        levels were captured, formatted as YYYY-MM-DD.
+      column_id: 3a04e869-5313-45fe-ae18-510ff055f64c
+    - id: 5cbeefe2-e52b-48ed-8973-81acaa1cdf6f
+      name: On Hand Quantity
+      description: The on_hand_qty column represents the total number of inventory
+        units physically available in stock at the time of the snapshot.
+      column_id: 82e32033-eec5-4299-9610-f3b3f392f908
+  - id: af9954a9-f085-4255-970d-5ae2ab2caa73
+    name: Payment
+    description: 'A payment transaction record.
+
+
+      Certified business rules: Payment attempts. Includes FAILED retries and VOIDED
+      authorizations; only CAPTURED rows are money received. Amounts are local currency
+      and include tax and shipping. Do not use payments for revenue; use Net Revenue.'
+    generation_status: generated
+    generation_note: null
+    represents:
+    - 7209f47e-bec0-4e68-81a5-7b026f0a01e9
+    columns_attributes:
+    - id: 1e8d61b7-e5af-4f38-9eba-7e22be6ff505
+      name: Pay Method
+      description: The payment method used for the transaction, such as credit card,
+        PayPal, gift card, or wire transfer.
+      column_id: 0a2e98ae-c1b8-429c-a39d-72802033a54c
+    - id: 240c4095-aa40-4bdc-af39-88926ade7567
+      name: Pay Timestamp
+      description: The timestamp indicating when the payment transaction occurred
+        in YYYY-MM-DD HH:MM:SS format.
+      column_id: 56570d61-c33d-4022-a8b4-3efac9fd4392
+    - id: 4248d2ba-6af2-4498-af30-1bbc09827179
+      name: Payment ID
+      description: A unique identifier for each payment transaction in the system.
+      column_id: c5ee1d5f-08f7-4d1a-9214-87f168030676
+    - id: 55eedb75-fd96-47c0-8769-b7c8cc6944d5
+      name: Pay Status
+      description: The current status of the payment, indicating whether it was captured,
+        failed, or voided.
+      column_id: 699c4a4c-42da-428d-804e-d4342cad837a
+    - id: 96574d01-5d04-4198-9bf6-c9b15d8d124d
+      name: Pay Amount LCL
+      description: The payment amount in the local currency of the transaction.
+      column_id: 87a2efa2-a435-454c-81f3-2452964343df
+  - id: b9530cf5-211d-4c4f-bf92-783aa920e4f0
+    name: Product
+    description: Core product information and pricing.
+    generation_status: generated
+    generation_note: null
+    represents:
+    - 4db0060c-8e6f-4e26-8908-f156355fd28f
+    columns_attributes:
+    - id: 3076daa7-4192-420b-85ab-c44f02a48187
+      name: SKU
+      description: A text-based stock keeping unit used to identify and track specific
+        product variants.
+      column_id: 7cde1a99-c4a0-4e6e-9808-0f02c8431f88
+    - id: 37bf83ba-16b4-47c3-bf30-69c44696e866
+      name: Product Name
+      description: The full business name assigned to each product model.
+      column_id: a16abee8-73ad-4f2a-9872-f4832c386854
+    - id: 46697ae5-a81b-47f8-b06d-a381e1b7e999
+      name: Product ID
+      description: A unique numeric identifier for each product in the catalog.
+      column_id: 06f2c38c-d44b-4c1e-b01b-b2cc3249b63f
+    - id: 9fb9d2b4-d839-4e5c-8005-d47150aa0516
+      name: Standard Cost USD
+      description: The standard unit cost of the product in US dollars.
+      column_id: 458d9ba4-9f70-4836-8d7c-16f3ad2bd4a6
+    - id: a0f21bc0-caac-43ed-85c3-ae5832484016
+      name: List Price USD
+      description: The standard retail price of the product in US dollars.
+      column_id: aa33fcb0-ce49-4ec0-b05c-61f9abe40cfe
+    - id: a30309d4-96f1-47e7-b541-3412624c5259
+      name: Launch Date
+      description: The date when the product was first made available for sale in
+        YYYY-MM-DD format.
+      column_id: 937d369b-0d16-4daf-b6de-fe421e498ab0
+    - id: d47685c4-a8a2-4076-9ed4-a651cfc73877
+      name: Discontinued Flag
+      description: A flag indicating whether the product has been discontinued, with
+        Y meaning yes and N meaning no.
+      column_id: e33905ba-60be-4fa1-a9fe-917d7fb1ef99
+  - id: 70ec0bbe-2f49-42df-9c43-2a7e6c973653
+    name: Product Category
+    description: 'Represents business categories such as Wearables, Electronics, Decor,
+      Men, and Beauty.
+
+
+      Certified business rules: Two-level category hierarchy. Rows with parent_cat_id
+      IS NULL are top-level categories (Electronics, Home & Kitchen, Apparel, Sports
+      & Outdoors, Beauty); products point at the leaf sub-category, so roll up through
+      parent_cat_id for top-level reporting.'
+    generation_status: generated
+    generation_note: null
+    represents:
+    - 093f16c1-9538-4e43-9ca4-55ae7c7fa880
+    columns_attributes:
+    - id: bd640eb4-ea40-4d74-96be-247194c5b444
+      name: Category Name
+      description: The textual name of the product category, representing business
+        categories such as Wearables, Electronics, Decor, Men, and Beauty.
+      column_id: e3b49890-1e6c-4700-9728-f48f588d1e9e
+    - id: ef63eb2e-26c4-4ba4-8f3c-e95015d86c2d
+      name: parentCatId
+      description: Identifies the parent category to which a product belongs within
+        a hierarchical structure, referencing a higher-level category.
+      column_id: bc8e760a-ccb9-46d2-97c6-c1c14d51265a
+  - id: 6522a2bd-5d4d-4327-b8d5-b4a88105808b
+    name: Product Review
+    description: Customer feedback on a product or service
+    generation_status: generated
+    generation_note: null
+    represents:
+    - dcba6af6-0666-4496-b86e-7085b4784d99
+    columns_attributes:
+    - id: 07e5bbba-2085-4ab3-8b90-2e2548bd8422
+      name: Rating
+      description: The star rating (1 to 5) assigned by a customer to a product or
+        service.
+      column_id: 4c6befec-c50c-43fa-afdb-b6ac46528eb4
+    - id: 14e6693e-1dce-4427-9bc9-894819b7f173
+      name: Review ID
+      description: A unique identifier for each customer review record in the database.
+      column_id: 93cbc010-0532-4154-83a6-8bce2d2807b1
+    - id: 8d5f7af5-0c8a-4a28-b831-6fd65c25471d
+      name: Is Verified Purchase
+      description: A flag indicating whether the reviewer purchased the item through
+        the verified channel.
+      column_id: b48a252f-2b3e-4990-b416-07562297fe6b
+    - id: c24ab6d6-b655-4e72-b1f9-43cfa9881394
+      name: Review Timestamp
+      description: The exact date and time when the review was submitted.
+      column_id: d60b378a-f0ea-4b23-8f1c-88f3e36949e1
+  - id: 22ab94a1-47db-47eb-be66-04f9a8c1f0e0
+    name: Promotion
+    description: A promotional offer with its discount details and validity period.
+    generation_status: generated
+    generation_note: null
+    represents:
+    - 65ef1ff8-ace6-4998-b323-6489a50aaaf4
+    columns_attributes:
+    - id: 04d8686e-18f6-4dd2-bd58-ee23ff8611eb
+      name: Start Date
+      description: Indicates the date when the promotion becomes active in YYYY-MM-DD
+        format.
+      column_id: ae0f8752-aeac-4935-b5bb-de0d9c3dbea9
+    - id: 635ec6ca-a531-4b7a-b965-79bb5716a559
+      name: Promo Type
+      description: Classifies the promotion as a percentage discount, buy-one-get-one,
+        or free shipping offer.
+      column_id: 39e59c01-81f9-4775-a95a-18b4963daf05
+    - id: b274d37c-ada3-4878-82d0-44b91625da4c
+      name: Promo ID
+      description: Identifies the promotional offer referenced in a sales order.
+      column_id: 2afc72b0-e48a-470b-8f02-4e0ead42a1b6
+    - id: cd63f1a3-0360-4df4-9556-f66a4f8d45d9
+      name: End Date
+      description: Indicates the date when the promotion expires in YYYY-MM-DD format.
+      column_id: cdf14d32-924b-4562-ade7-faf510a76b5f
+    - id: d046f837-f2ec-42b0-94ff-a6f88d9be5ec
+      name: Promo Code
+      description: Provides a text code that uniquely identifies each promotional
+        offer.
+      column_id: d1dddc58-ff89-44a5-a3f4-ba9a424db6bc
+    - id: fb8c07f7-fe5d-4125-b2a5-9972b91e8335
+      name: discPct
+      description: Specifies the discount percentage applied to an order.
+      column_id: 639fed1b-497d-4599-831f-719f68d653e2
+  - id: 458c4d42-b115-4d49-b52c-0e8b28418f6b
+    name: Refund
+    description: 'A refund transaction processed in the system.
+
+
+      Certified business rules: Money returned to customers, in the original order''s
+      local currency, tied to an order line. Refunds reduce Net Revenue of the original
+      order (attributed to the order date).'
+    generation_status: generated
+    generation_note: null
+    represents:
+    - 5cc39601-1c5c-4397-9edf-08032a538e8c
+    columns_attributes:
+    - id: 28cff4ed-0425-4c94-87ba-f1026bd88f19
+      name: Refund Reason Code
+      description: A categorical code indicating the business reason for the refund,
+        such as damaged goods or incorrect item.
+      column_id: 9292d960-7519-4325-8477-2621e196d341
+    - id: 47e9507b-1108-4727-9f65-c901ed56330e
+      name: Refund ID
+      description: A unique identifier for each refund transaction processed in the
+        system.
+      column_id: 39fc37d4-5f9e-4767-87ca-72822bf46d05
+    - id: 89cc625f-c64e-439c-8e30-d34a1c66c88e
+      name: Refund Amount Local
+      description: The monetary amount of the refund in the local currency associated
+        with the transaction.
+      column_id: 761b3f6d-8e63-4ef6-99cf-ec56d273aeb8
+    - id: 9f0f6e4a-2239-44a7-b329-3e4eeffe2701
+      name: Refund Timestamp
+      description: The exact date and time when the refund was recorded in the database.
+      column_id: 60eee8b1-d72c-4532-a155-b1fc7735270c
+  - id: c056ab36-5a9c-40d1-8b83-d769399df9d5
+    name: Region
+    description: Sales region details and geographic grouping
+    generation_status: generated
+    generation_note: null
+    represents:
+    - c8baa07d-50c0-4a2c-be26-5066794daf68
+    columns_attributes:
+    - id: 0bfdf331-546f-4678-94dc-8da28a52013c
+      name: Region ID
+      description: ''
+      column_id: 52ae4388-3739-47a1-9091-e3e12cabd3fc
+    - id: 7093d563-5f20-459e-9b1a-1d50fb023295
+      name: Region Name
+      description: ''
+      column_id: 0dd42107-3566-49f8-bd9c-28f1eb97aa84
+    - id: 8470d98a-36c9-4c42-96c5-a7e96c5ab093
+      name: Sales Territory
+      description: ''
+      column_id: 690fd1c7-f858-4f67-93c9-8cce74153942
+    - id: c799724b-8785-4c83-9966-3c3633649f5c
+      name: Country Code
+      description: ''
+      column_id: 5905a9b3-54d7-4c93-affa-fa15ee935ddf
+  - id: 454883a9-d763-40f2-8c58-db7b29b1f426
+    name: Sales Channel
+    description: Represents the different distribution methods through which products
+      are sold.
+    generation_status: generated
+    generation_note: null
+    represents:
+    - 9d4b2f4f-cacc-4e3e-b62e-2934e36810d0
+    columns_attributes:
+    - id: 10998d46-4a1e-43e1-b002-ec790f80ce10
+      name: Channel Description
+      description: A human-readable description that maps channel codes like WEB to
+        terms like Website.
+      column_id: bc38c77d-a95d-4fdb-9225-71c8bc0d2ab6
+    - id: 2c0b11ff-c58c-4b28-9947-4da19f0b94bf
+      name: Channel ID
+      description: A unique numeric identifier that distinguishes each sales channel
+        used in the distribution network.
+      column_id: 9f99cc5e-ff65-4a93-af33-6d618b59eeea
+    - id: f3ec6a07-fb6b-4658-b438-7ac3c60dc104
+      name: Channel Code
+      description: A short text code representing the type of sales channel, such
+        as Web, Marketplace, App, or Store.
+      column_id: ef594c7a-3193-4f8f-bd5e-25fac60cedd2
+  - id: 929d25c9-6d74-4590-99a8-bed4dfb4de74
+    name: Sales Order
+    description: 'A single sales transaction record capturing order details, financial
+      totals, and lifecycle state.
+
+
+      Certified business rules: A customer order. Amounts on the order header (total_amt,
+      tax_amt, shipping_fee) are in the order''s LOCAL currency (currency_cd) and
+      total_amt INCLUDES tax and shipping, so never use total_amt for revenue. An
+      order is RECOGNIZED (counts toward revenue, AOV and order counts) only when
+      order_status is SHIPPED, DELIVERED or RETURNED and the customer is not a test
+      account. PENDING/PAID are not yet recognized and CANCELLED never is. The sales
+      region of an order is its ship-to region (ship_region_id), not the customer''s
+      home region. Fiscal years start on February 1 and are named by the calendar
+      year they start in: FY2026 = 2026-02-01 .. 2027-01-31.'
+    generation_status: generated
+    generation_note: null
+    represents:
+    - 03590945-238b-4cff-bf0a-dc2d80ef9a69
+    columns_attributes:
+    - id: 22aeb7a3-2c5a-4912-9569-0c896d390cdc
+      name: Total Amount
+      description: Represents the total monetary amount of the order, inclusive of
+        all items and fees.
+      column_id: cff9b13a-7434-4a63-9589-497f85d884d6
+    - id: 2dc7f9fe-ae36-47c2-98f6-9421337491d6
+      name: Order Status
+      description: Indicates the current lifecycle state of the order, such as SHIPPED,
+        DELIVERED, or CANCELLED.
+      column_id: 994fc5ae-0beb-4e12-873e-5aad6baa7b8b
+    - id: 3c6ea757-9963-40ce-8716-37f77fa2fe47
+      name: Currency Code
+      description: Specifies the monetary currency code used for the order's financial
+        totals.
+      column_id: c680df67-2ac1-49ba-bc32-3e1c14929d98
+    - id: 5694aa5b-9853-48f7-a33b-8de2aee3b152
+      name: Shipping Fee
+      description: Records the shipping cost charged for the order.
+      column_id: 06ece88e-0a8d-4405-b398-1b44efd16987
+    - id: af5d2bce-4302-49f6-b6ce-4dfdca04810e
+      name: Tax Amount
+      description: Records the tax amount calculated and applied to the order.
+      column_id: 68c21d9a-16de-4c0b-a08b-3d28f5ae49dd
+    - id: ea65c4b8-43fb-458a-98dc-57f4e78d43d1
+      name: Order ID
+      description: Identifies the unique sales transaction record within the system.
+      column_id: 999f8999-a996-493c-bc77-80e9a7305d4b
+    - id: fa1e150d-b8a7-461f-9c17-31e2afa6db75
+      name: Order Timestamp
+      description: Records the exact date and time when the customer placed the order.
+      column_id: 4a7a823d-ddaa-4299-bade-74a0303be017
+  - id: df234c66-5a5c-469f-a417-1a721d18e5ad
+    name: Sales Order Line
+    description: 'Line items within a sales order transaction.
+
+
+      Certified business rules: One product line on an order. unit_price_lcl and line_disc_lcl
+      are in the order''s local currency. Line net amount = qty * unit_price_lcl -
+      line_disc_lcl, converted to USD with fx_rate on the order date, minus any refund
+      on that line. This is the basis of all revenue metrics.'
+    generation_status: generated
+    generation_note: null
+    represents:
+    - 1e4863e0-e96b-40fc-ae4e-03b97a6397a9
+    columns_attributes:
+    - id: 261fadc1-4bf4-4a42-8022-b30956db3e79
+      name: unitPriceLcl
+      description: ''
+      column_id: fc35896e-c485-4c93-a158-b6059091abcc
+    - id: b99156bb-4fd8-4fdc-8f7f-ccd4ba7e29dd
+      name: Quantity
+      description: ''
+      column_id: 6efbc413-4542-45a5-a3a0-2c51c5cd06ca
+    - id: e2874718-3374-4d87-b591-2370b93eebff
+      name: lineDiscLcl
+      description: ''
+      column_id: 13ab9095-a1ac-43aa-a154-6e65b9c2e671
+  - id: 9248900b-4ae5-454a-a4ce-423ede1c17b0
+    name: Shipment
+    description: 'A record of goods dispatched and delivered via a shipping carrier.
+
+
+      Certified business rules: Outbound shipment of an order from a warehouse. A
+      delivery is LATE when delivered_ts is more than 5 days after shipped_ts (carrier
+      SLA). Shipments without delivered_ts are in transit.'
+    generation_status: generated
+    generation_note: null
+    represents:
+    - 69193095-77bd-4d66-a6bd-eceee003dc98
+    columns_attributes:
+    - id: 1f406971-baa4-423e-84cb-9d5bc732cb53
+      name: Delivered Timestamp
+      description: ''
+      column_id: c53d04fe-e777-4722-82cf-6eeb0465d57b
+    - id: 20e7b109-3b86-4925-896f-4ca4aed0c490
+      name: Ship Cost USD
+      description: ''
+      column_id: 757ea8d8-cbca-41c5-a31b-77777016d43c
+    - id: 4f465586-e351-49b3-942b-8edc0dc766f6
+      name: Shipped Timestamp
+      description: ''
+      column_id: 1a209faf-fd3b-4fa4-8d93-c25deba1d733
+    - id: 9b078ebd-1397-46a2-9d9f-2ad7b626d3dc
+      name: Carrier Code
+      description: ''
+      column_id: 7afd6418-a7a4-4418-afb2-4b9c67336beb
+    - id: a600e61b-2ed5-488a-939e-f6a5521a7282
+      name: Shipment ID
+      description: ''
+      column_id: dc4aa138-af1d-40cd-b9b0-ea2fc3e915a8
+  - id: f7d3d105-e5d8-4d76-905f-479c7fcde9d9
+    name: Support Ticket
+    description: 'A support ticket submitted to the customer service team.
+
+
+      Certified business rules: Customer support tickets. CSAT is collected only after
+      resolution: average csat_score over tickets with ticket_status = ''RESOLVED''
+      and a non-null score.'
+    generation_status: generated
+    generation_note: null
+    represents:
+    - d5a50ec7-5d8e-40e4-96b0-31141b8b3f88
+    columns_attributes:
+    - id: 23d98a40-1887-4ec4-aab5-d9fad6347727
+      name: Ticket Status
+      description: Describes the current lifecycle state of the ticket, such as OPEN,
+        PENDING, RESOLVED, or CLOSED_NO_ACTION.
+      column_id: 16ccfa45-a4ef-4845-8f26-e0f2c695c8c4
+    - id: 31113d2a-b879-4519-880c-8c94f457da9e
+      name: Priority Code
+      description: Represents the urgency level of the ticket, where P1 indicates
+        the highest priority and lower codes indicate lower urgency.
+      column_id: d6083c7d-b671-4f5e-88f4-004d1bbd9cbd
+    - id: 3fdda280-bb81-478c-8ab6-6ab4b2d70f95
+      name: CSAT Score
+      description: Records the customer satisfaction score from 1 to 5, where higher
+        values indicate greater satisfaction with the support interaction.
+      column_id: efb782f9-3397-402a-a788-d48ebc03afa7
+    - id: c14946d1-bf7b-4d34-ab7a-a770a0da88b0
+      name: Opened Timestamp
+      description: Records the exact date and time when the support ticket was initially
+        created.
+      column_id: c98261c4-44c1-4001-8731-3996319ff5a2
+    - id: c82ae0b7-5201-4360-8621-25e74e90f5a5
+      name: Resolved Timestamp
+      description: Records the exact date and time when the support ticket was resolved
+        or closed.
+      column_id: 97514365-caf3-40ab-842c-506b4c259087
+    - id: e826b41c-8175-4e8f-9c37-a19b4cf39466
+      name: Ticket ID
+      description: Identifies the unique support ticket record in the system.
+      column_id: 439b27d9-4b82-432c-992a-58b6ed792d7a
+  - id: 6222f408-43cc-4e1e-89d3-b3d16d562619
+    name: Warehouse
+    description: A physical location where inventory is stored and managed.
+    generation_status: generated
+    generation_note: null
+    represents:
+    - d3294109-77ee-4863-803c-12d974e75ffe
+    columns_attributes:
+    - id: 3ce0114b-066d-4b63-81b7-94eb53fdcfd3
+      name: Warehouse Code
+      description: ''
+      column_id: 64f720e4-f68f-4f91-9819-7e92168adff3
+    - id: 4a3ad983-eca2-4bca-9064-55f2bc664542
+      name: Warehouse Name
+      description: ''
+      column_id: 9cffc1de-1def-4de1-9a64-104488c59e0f
+    - id: f37ae9b3-29da-48dd-919c-21fa4832c254
+      name: Warehouse ID
+      description: ''
+      column_id: 19a6ecea-d85e-4206-8837-40c73b02a835
+  semantic_fks:
+  - column_attribute_id: 0bfdf331-546f-4678-94dc-8da28a52013c
+    column_id: 0682088b-0826-440c-a650-6d244719dcdf
+    use_in_join_paths: true
+    method: declared
+    containment: null
+    vector_distance: null
+    join_verified: null
+    rationale: null
+  - column_attribute_id: 46697ae5-a81b-47f8-b06d-a381e1b7e999
+    column_id: 090ca429-b6cc-4605-a786-c349c61d1fd8
+    use_in_join_paths: true
+    method: declared
+    containment: null
+    vector_distance: null
+    join_verified: null
+    rationale: null
+  - column_attribute_id: ea65c4b8-43fb-458a-98dc-57f4e78d43d1
+    column_id: 142e550d-74dd-4e0e-84bf-800d9f134f2e
+    use_in_join_paths: true
+    method: declared
+    containment: null
+    vector_distance: null
+    join_verified: null
+    rationale: null
+  - column_attribute_id: b274d37c-ada3-4878-82d0-44b91625da4c
+    column_id: 15a08d14-ad40-4300-9b94-54cae65d155e
+    use_in_join_paths: true
+    method: declared
+    containment: null
+    vector_distance: null
+    join_verified: null
+    rationale: null
+  - column_attribute_id: 46697ae5-a81b-47f8-b06d-a381e1b7e999
+    column_id: 18048e7a-71b3-49a9-95f2-b20d82c86137
+    use_in_join_paths: true
+    method: declared
+    containment: null
+    vector_distance: null
+    join_verified: null
+    rationale: null
+  - column_attribute_id: 0bfdf331-546f-4678-94dc-8da28a52013c
+    column_id: 194638de-86a6-4b6b-8167-2c5d099b1608
+    use_in_join_paths: true
+    method: declared
+    containment: null
+    vector_distance: null
+    join_verified: null
+    rationale: null
+  - column_attribute_id: ea65c4b8-43fb-458a-98dc-57f4e78d43d1
+    column_id: 1d587c09-9d78-4e23-aa2c-4779cf318c6b
+    use_in_join_paths: true
+    method: declared
+    containment: null
+    vector_distance: null
+    join_verified: null
+    rationale: null
+  - column_attribute_id: ea65c4b8-43fb-458a-98dc-57f4e78d43d1
+    column_id: 2162ef02-cd9b-4236-bfe0-a3c10677ed39
+    use_in_join_paths: false
+    method: value_confirmed
+    containment: 1.0
+    vector_distance: 0.6414147979611422
+    join_verified: true
+    rationale: null
+  - column_attribute_id: ea65c4b8-43fb-458a-98dc-57f4e78d43d1
+    column_id: 23bfe61c-9d63-42ab-8913-332ba4e6e911
+    use_in_join_paths: true
+    method: declared
+    containment: null
+    vector_distance: null
+    join_verified: null
+    rationale: null
+  - column_attribute_id: f37ae9b3-29da-48dd-919c-21fa4832c254
+    column_id: 273a8f12-e173-4992-bc19-eb4dfaca2e4e
+    use_in_join_paths: true
+    method: declared
+    containment: null
+    vector_distance: null
+    join_verified: null
+    rationale: null
+  - column_attribute_id: 2c0b11ff-c58c-4b28-9947-4da19f0b94bf
+    column_id: 27628481-93b0-4fce-ad35-55e3dfe5c166
+    use_in_join_paths: true
+    method: declared
+    containment: null
+    vector_distance: null
+    join_verified: null
+    rationale: null
+  - column_attribute_id: 46697ae5-a81b-47f8-b06d-a381e1b7e999
+    column_id: 534f83b9-b780-4d4f-ace4-0c544fda4267
+    use_in_join_paths: true
+    method: meaning_judged
+    containment: 1.0
+    vector_distance: 0.5714706260503823
+    join_verified: true
+    rationale: null
+  - column_attribute_id: 773a9529-27d9-43c1-a388-4fc2e226a69f
+    column_id: 696e9947-b46c-4c2e-b209-d472e462fd29
+    use_in_join_paths: true
+    method: declared
+    containment: null
+    vector_distance: null
+    join_verified: null
+    rationale: null
+  - column_attribute_id: 46697ae5-a81b-47f8-b06d-a381e1b7e999
+    column_id: 6b2dbeed-77f2-47e5-81f4-11a0862c71b5
+    use_in_join_paths: true
+    method: extension_key
+    containment: null
+    vector_distance: null
+    join_verified: null
+    rationale: The table novamart.product_category has a primary key cat_id and a
+      column parent_cat_id. The candidate table novamart.product has a primary key
+      prod_id and a foreign key cat_id that references the product category. The product_category
+      table describes the categories that products belong to; each row in product_category
+      corresponds to the category entity for multiple rows in product. The product
+      table extends the product_category table because the category entity is the
+      parent, and the product table references it via cat_id. The product_category
+      table is the more fundamental one (the source), and the product table is a detail/satellite
+      table holding extra attributes of the same category entity. Therefore, the table
+      extends the candidate with table_id 4db0060c-8e6f-4e26-8908-f156355fd28f.
+  - column_attribute_id: ea65c4b8-43fb-458a-98dc-57f4e78d43d1
+    column_id: 72a62b5e-a9a0-4cf0-8837-af2e6551cc83
+    use_in_join_paths: false
+    method: extension_key
+    containment: null
+    vector_distance: null
+    join_verified: null
+    rationale: null
+  - column_attribute_id: ea65c4b8-43fb-458a-98dc-57f4e78d43d1
+    column_id: 7c562b29-965c-4fef-ad89-3f37e8c71eec
+    use_in_join_paths: true
+    method: declared
+    containment: null
+    vector_distance: null
+    join_verified: null
+    rationale: null
+  - column_attribute_id: 773a9529-27d9-43c1-a388-4fc2e226a69f
+    column_id: 8a6cd407-c9eb-49e0-8011-19231d76b2c2
+    use_in_join_paths: true
+    method: declared
+    containment: null
+    vector_distance: null
+    join_verified: null
+    rationale: null
+  - column_attribute_id: 46697ae5-a81b-47f8-b06d-a381e1b7e999
+    column_id: a96bd850-915c-49fe-8e69-794ee387c682
+    use_in_join_paths: true
+    method: declared
+    containment: null
+    vector_distance: null
+    join_verified: null
+    rationale: null
+  - column_attribute_id: 0bfdf331-546f-4678-94dc-8da28a52013c
+    column_id: bf350753-7f1c-49e5-bfef-1f05ace68b5e
+    use_in_join_paths: true
+    method: declared
+    containment: null
+    vector_distance: null
+    join_verified: null
+    rationale: null
+  - column_attribute_id: 773a9529-27d9-43c1-a388-4fc2e226a69f
+    column_id: c2272260-47ca-4b44-bb79-cb038773957e
+    use_in_join_paths: true
+    method: declared
+    containment: null
+    vector_distance: null
+    join_verified: null
+    rationale: null
+  - column_attribute_id: ea65c4b8-43fb-458a-98dc-57f4e78d43d1
+    column_id: e185990a-de1e-4461-be52-3fe445b43936
+    use_in_join_paths: true
+    method: declared
+    containment: null
+    vector_distance: null
+    join_verified: null
+    rationale: null
+  - column_attribute_id: f37ae9b3-29da-48dd-919c-21fa4832c254
+    column_id: fe1bf852-c869-44c8-938e-40d910bff41f
+    use_in_join_paths: true
+    method: declared
+    containment: null
+    vector_distance: null
+    join_verified: null
+    rationale: null
+  sql_attributes:
+    manual:
+    - id: c107cc4f-f08f-4a45-a734-3161393c983f
+      name: Active Customer
+      description: A customer with at least one recognized order in the trailing 90
+        days. cust_status is a CRM flag and is NOT used.
+      sql: 'SELECT c.*
+
+        FROM novamart.customer c
+
+        WHERE EXISTS (SELECT 1 FROM novamart.sales_order ao WHERE ao.cust_id = c.cust_id
+        AND ao.order_status IN (''SHIPPED'', ''DELIVERED'', ''RETURNED'') AND ao.order_ts
+        >= CURRENT_DATE - 90)'
+      sql_column_is:
+      - 1ae29ba6-29a2-4de5-9884-0d6b3c4a50e7
+      - c1d48b44-5981-4ba0-8c68-0b7ad61396b2
+      - bf350753-7f1c-49e5-bfef-1f05ace68b5e
+      - 696e9947-b46c-4c2e-b209-d472e462fd29
+      - 1ef1a6ca-a919-4c40-a268-db6b4b24be67
+      - 994fc5ae-0beb-4e12-873e-5aad6baa7b8b
+      - ee7dfb23-ea73-4e06-9b74-370a0e6ef349
+      - bb3d484e-6d06-4cb3-93ba-99e3387aa436
+      - 4a7a823d-ddaa-4299-bade-74a0303be017
+      - a25d9a6f-f93d-4e03-81e4-95d6f0955215
+      - 1aa12de3-b3d3-4784-8d9d-93e9b6bce229
+      - 6fb934a7-ca7c-444e-a728-566ff4c22202
+      term_id: 6169d3ca-4c54-4347-8b62-8227be2c212a
+    - id: 7a01677f-2e6d-4f4e-b47a-a0af95553e66
+      name: Active Customer Count
+      description: 'Number of active customers right now (recognized order in the
+        trailing 90 days). The 90-day window is part of the definition, so no period
+        applies. Synonyms: active customers, active users.'
+      sql: "SELECT COUNT(DISTINCT c.cust_id) AS active_customer_count\nFROM novamart.customer\
+        \ c\nWHERE c.is_test_acct = false\n  AND EXISTS (SELECT 1 FROM novamart.sales_order\
+        \ ao WHERE ao.cust_id = c.cust_id AND ao.order_status IN ('SHIPPED', 'DELIVERED',\
+        \ 'RETURNED') AND ao.order_ts >= CURRENT_DATE - 90)"
+      sql_column_is:
+      - c1d48b44-5981-4ba0-8c68-0b7ad61396b2
+      - 696e9947-b46c-4c2e-b209-d472e462fd29
+      - 994fc5ae-0beb-4e12-873e-5aad6baa7b8b
+      - 4a7a823d-ddaa-4299-bade-74a0303be017
+      - 6fb934a7-ca7c-444e-a728-566ff4c22202
+      term_id: 6169d3ca-4c54-4347-8b62-8227be2c212a
+    - id: 6288e8fc-56c1-47d9-943c-62a0bf15f046
+      name: Available Inventory Units
+      description: 'Units available to sell right now: on hand minus reserved, from
+        the latest snapshot only (snapshots are never summed across dates, so no period
+        applies). Synonyms: inventory, stock, units available, stock on hand.'
+      sql: 'SELECT SUM(i.on_hand_qty - i.reserved_qty) AS available_units
+
+        FROM novamart.inventory_snapshot i
+
+        WHERE i.snapshot_dt = (SELECT MAX(snapshot_dt) FROM novamart.inventory_snapshot)'
+      sql_column_is:
+      - 82e32033-eec5-4299-9610-f3b3f392f908
+      - ff06e30c-099b-4bcd-a896-f0bd3496b74f
+      - 3a04e869-5313-45fe-ae18-510ff055f64c
+      term_id: e948d1fe-bf0c-43e1-98e3-f486d70f08f4
+    - id: 74ed9703-81b2-4b90-bf3a-61da65ba3bc1
+      name: Average Order Value (USD)
+      description: 'Net Revenue (USD) divided by the number of recognized orders.
+        Synonyms: AOV, average basket, average order size.'
+      sql: 'SELECT ROUND(SUM((l.qty * l.unit_price_lcl - l.line_disc_lcl - COALESCE(lr.refund_amt_lcl,
+        0)) * fx.usd_per_unit) / NULLIF(COUNT(DISTINCT o.order_id), 0), 2) AS aov_usd
+
+        FROM novamart.sales_order_line l
+
+        JOIN novamart.sales_order o ON o.order_id = l.order_id
+
+        LEFT JOIN (SELECT line_id, SUM(refund_amt_lcl) AS refund_amt_lcl FROM novamart.refund
+        GROUP BY line_id) lr ON lr.line_id = l.line_id
+
+        JOIN novamart.customer c ON c.cust_id = o.cust_id
+
+        JOIN novamart.fx_rate fx ON fx.currency_cd = o.currency_cd AND fx.rate_dt
+        = CAST(o.order_ts AS DATE)
+
+        WHERE o.order_status IN (''SHIPPED'', ''DELIVERED'', ''RETURNED'') AND c.is_test_acct
+        = false'
+      sql_column_is:
+      - 72a62b5e-a9a0-4cf0-8837-af2e6551cc83
+      - c1d48b44-5981-4ba0-8c68-0b7ad61396b2
+      - 999f8999-a996-493c-bc77-80e9a7305d4b
+      - 868eaeac-090d-4e6f-8425-52c60ef30219
+      - c680df67-2ac1-49ba-bc32-3e1c14929d98
+      - 761b3f6d-8e63-4ef6-99cf-ec56d273aeb8
+      - 696e9947-b46c-4c2e-b209-d472e462fd29
+      - 994fc5ae-0beb-4e12-873e-5aad6baa7b8b
+      - e185990a-de1e-4461-be52-3fe445b43936
+      - 2162ef02-cd9b-4236-bfe0-a3c10677ed39
+      - 6efbc413-4542-45a5-a3a0-2c51c5cd06ca
+      - 2b2516df-9dde-43b1-8730-19e176e92dc2
+      - 4a7a823d-ddaa-4299-bade-74a0303be017
+      - fc35896e-c485-4c93-a158-b6059091abcc
+      - 13ab9095-a1ac-43aa-a154-6e65b9c2e671
+      - 6dd415c0-d15b-4238-8b7c-3d0c5bcea928
+      - 6fb934a7-ca7c-444e-a728-566ff4c22202
+      term_id: 929d25c9-6d74-4590-99a8-bed4dfb4de74
+    - id: 277be302-687f-4a58-8f2a-fd60c26fe144
+      name: CSAT
+      description: 'Average customer satisfaction score (1-5) on resolved tickets
+        that have a score. Synonyms: customer satisfaction, satisfaction score.'
+      sql: 'SELECT ROUND(AVG(t.csat_score), 2) AS csat
+
+        FROM novamart.support_ticket t
+
+        WHERE t.ticket_status = ''RESOLVED'' AND t.csat_score IS NOT NULL'
+      sql_column_is:
+      - efb782f9-3397-402a-a788-d48ebc03afa7
+      - 16ccfa45-a4ef-4845-8f26-e0f2c695c8c4
+      term_id: f7d3d105-e5d8-4d76-905f-479c7fcde9d9
+    - id: d45bd824-54c1-4878-bfaa-d1fbc7cb77e4
+      name: Customer Count
+      description: 'Number of real (non-test) customers. With a period, counts customers
+        who signed up in it. Synonyms: customers, customer base, signups, new customers.'
+      sql: 'SELECT COUNT(DISTINCT c.cust_id) AS customer_count
+
+        FROM novamart.customer c
+
+        WHERE c.is_test_acct = false'
+      sql_column_is:
+      - 6fb934a7-ca7c-444e-a728-566ff4c22202
+      - c1d48b44-5981-4ba0-8c68-0b7ad61396b2
+      term_id: 6169d3ca-4c54-4347-8b62-8227be2c212a
+    - id: 08ad43d0-82b5-4cd3-b173-fd1677ab80cf
+      name: Delivered Shipment
+      description: Shipments that have been delivered (in-transit shipments have no
+        delivered_ts).
+      sql: 'SELECT s.*
+
+        FROM novamart.shipment s
+
+        WHERE s.delivered_ts IS NOT NULL'
+      sql_column_is:
+      - 7afd6418-a7a4-4418-afb2-4b9c67336beb
+      - 1a209faf-fd3b-4fa4-8d93-c25deba1d733
+      - dc4aa138-af1d-40cd-b9b0-ea2fc3e915a8
+      - fe1bf852-c869-44c8-938e-40d910bff41f
+      - c53d04fe-e777-4722-82cf-6eeb0465d57b
+      - 23bfe61c-9d63-42ab-8913-332ba4e6e911
+      - 757ea8d8-cbca-41c5-a31b-77777016d43c
+      term_id: 9248900b-4ae5-454a-a4ce-423ede1c17b0
+    - id: aadef9f5-eb9e-478d-908c-947d6d30b4c7
+      name: Fiscal Year and Quarter
+      description: 'NovaMart fiscal calendar: the fiscal year starts February 1 and
+        is named by the calendar year it starts in. Shift the date back one month,
+        then take the calendar year/quarter. FY2026 Q3 = 2026-08-01 .. 2026-10-31.'
+      sql: "SELECT EXTRACT(YEAR FROM o.order_ts - INTERVAL '1 month') AS fiscal_year,\n\
+        \       EXTRACT(QUARTER FROM o.order_ts - INTERVAL '1 month') AS fiscal_quarter\n\
+        FROM novamart.sales_order o"
+      sql_column_is:
+      - 4a7a823d-ddaa-4299-bade-74a0303be017
+      term_id: 929d25c9-6d74-4590-99a8-bed4dfb4de74
+    - id: 2a777997-28fe-470c-ba1f-ae4b976fad82
+      name: Gross Margin (USD)
+      description: 'Net Revenue (USD) minus standard cost of goods (qty * product
+        standard cost). Synonyms: GM, margin, profit.'
+      sql: 'SELECT ROUND(SUM((l.qty * l.unit_price_lcl - l.line_disc_lcl - COALESCE(lr.refund_amt_lcl,
+        0)) * fx.usd_per_unit - l.qty * p.std_cost_usd), 2) AS gross_margin_usd
+
+        FROM novamart.sales_order_line l
+
+        JOIN novamart.sales_order o ON o.order_id = l.order_id
+
+        LEFT JOIN (SELECT line_id, SUM(refund_amt_lcl) AS refund_amt_lcl FROM novamart.refund
+        GROUP BY line_id) lr ON lr.line_id = l.line_id
+
+        JOIN novamart.product p ON p.prod_id = l.prod_id
+
+        JOIN novamart.customer c ON c.cust_id = o.cust_id
+
+        JOIN novamart.fx_rate fx ON fx.currency_cd = o.currency_cd AND fx.rate_dt
+        = CAST(o.order_ts AS DATE)
+
+        WHERE o.order_status IN (''SHIPPED'', ''DELIVERED'', ''RETURNED'') AND c.is_test_acct
+        = false'
+      sql_column_is:
+      - 06f2c38c-d44b-4c1e-b01b-b2cc3249b63f
+      - c1d48b44-5981-4ba0-8c68-0b7ad61396b2
+      - e185990a-de1e-4461-be52-3fe445b43936
+      - 761b3f6d-8e63-4ef6-99cf-ec56d273aeb8
+      - 994fc5ae-0beb-4e12-873e-5aad6baa7b8b
+      - 458d9ba4-9f70-4836-8d7c-16f3ad2bd4a6
+      - 72a62b5e-a9a0-4cf0-8837-af2e6551cc83
+      - 868eaeac-090d-4e6f-8425-52c60ef30219
+      - 696e9947-b46c-4c2e-b209-d472e462fd29
+      - 6efbc413-4542-45a5-a3a0-2c51c5cd06ca
+      - 4a7a823d-ddaa-4299-bade-74a0303be017
+      - 13ab9095-a1ac-43aa-a154-6e65b9c2e671
+      - 6dd415c0-d15b-4238-8b7c-3d0c5bcea928
+      - 090ca429-b6cc-4605-a786-c349c61d1fd8
+      - 999f8999-a996-493c-bc77-80e9a7305d4b
+      - c680df67-2ac1-49ba-bc32-3e1c14929d98
+      - 2162ef02-cd9b-4236-bfe0-a3c10677ed39
+      - fc35896e-c485-4c93-a158-b6059091abcc
+      - 2b2516df-9dde-43b1-8730-19e176e92dc2
+      - 6fb934a7-ca7c-444e-a728-566ff4c22202
+      term_id: df234c66-5a5c-469f-a417-1a721d18e5ad
+    - id: 17d5755b-f20c-49cd-b2bd-294d1d66d766
+      name: Late Delivery Rate
+      description: 'Share of delivered shipments delivered more than 5 days after
+        shipping (a fraction between 0 and 1), attributed to the ship date. Synonyms:
+        late deliveries, SLA misses, late shipments.'
+      sql: 'SELECT ROUND(AVG(CASE WHEN s.delivered_ts > s.shipped_ts + INTERVAL ''5
+        days'' THEN 1.0 ELSE 0.0 END), 4) AS late_delivery_rate
+
+        FROM novamart.shipment s
+
+        WHERE s.delivered_ts IS NOT NULL'
+      sql_column_is:
+      - 1a209faf-fd3b-4fa4-8d93-c25deba1d733
+      - c53d04fe-e777-4722-82cf-6eeb0465d57b
+      term_id: 9248900b-4ae5-454a-a4ce-423ede1c17b0
+    - id: bd257992-a498-4d01-8a97-4eea1fbf6292
+      name: Latest Inventory Snapshot
+      description: Inventory rows are monthly balances; only the most recent snapshot
+        is current.
+      sql: 'SELECT i.*
+
+        FROM novamart.inventory_snapshot i
+
+        WHERE i.snapshot_dt = (SELECT MAX(snapshot_dt) FROM novamart.inventory_snapshot)'
+      sql_column_is:
+      - ff06e30c-099b-4bcd-a896-f0bd3496b74f
+      - 273a8f12-e173-4992-bc19-eb4dfaca2e4e
+      - 3a04e869-5313-45fe-ae18-510ff055f64c
+      - 82e32033-eec5-4299-9610-f3b3f392f908
+      - 18048e7a-71b3-49a9-95f2-b20d82c86137
+      term_id: e948d1fe-bf0c-43e1-98e3-f486d70f08f4
+    - id: 9d62bea7-f6ba-48b7-b30f-d6641dc7037b
+      name: Net Revenue (USD)
+      description: 'Official revenue: line net amount (qty * unit price - line discount
+        - refunds on the line), converted to USD at the order-date fx rate, over recognized
+        orders. Excludes tax, shipping, cancelled/pending orders and test accounts.
+        Synonyms: revenue, sales, net sales, turnover, total revenue.'
+      sql: 'SELECT ROUND(SUM((l.qty * l.unit_price_lcl - l.line_disc_lcl - COALESCE(lr.refund_amt_lcl,
+        0)) * fx.usd_per_unit), 2) AS net_revenue_usd
+
+        FROM novamart.sales_order_line l
+
+        JOIN novamart.sales_order o ON o.order_id = l.order_id
+
+        LEFT JOIN (SELECT line_id, SUM(refund_amt_lcl) AS refund_amt_lcl FROM novamart.refund
+        GROUP BY line_id) lr ON lr.line_id = l.line_id
+
+        JOIN novamart.customer c ON c.cust_id = o.cust_id
+
+        JOIN novamart.fx_rate fx ON fx.currency_cd = o.currency_cd AND fx.rate_dt
+        = CAST(o.order_ts AS DATE)
+
+        WHERE o.order_status IN (''SHIPPED'', ''DELIVERED'', ''RETURNED'') AND c.is_test_acct
+        = false'
+      sql_column_is:
+      - 72a62b5e-a9a0-4cf0-8837-af2e6551cc83
+      - c1d48b44-5981-4ba0-8c68-0b7ad61396b2
+      - 999f8999-a996-493c-bc77-80e9a7305d4b
+      - 868eaeac-090d-4e6f-8425-52c60ef30219
+      - c680df67-2ac1-49ba-bc32-3e1c14929d98
+      - 761b3f6d-8e63-4ef6-99cf-ec56d273aeb8
+      - 696e9947-b46c-4c2e-b209-d472e462fd29
+      - 994fc5ae-0beb-4e12-873e-5aad6baa7b8b
+      - e185990a-de1e-4461-be52-3fe445b43936
+      - 2162ef02-cd9b-4236-bfe0-a3c10677ed39
+      - 6efbc413-4542-45a5-a3a0-2c51c5cd06ca
+      - 2b2516df-9dde-43b1-8730-19e176e92dc2
+      - 4a7a823d-ddaa-4299-bade-74a0303be017
+      - fc35896e-c485-4c93-a158-b6059091abcc
+      - 13ab9095-a1ac-43aa-a154-6e65b9c2e671
+      - 6dd415c0-d15b-4238-8b7c-3d0c5bcea928
+      - 6fb934a7-ca7c-444e-a728-566ff4c22202
+      term_id: df234c66-5a5c-469f-a417-1a721d18e5ad
+    - id: f43daf7d-dbd5-4acb-b72a-1018cf9b22fa
+      name: Rated Resolved Ticket
+      description: CSAT is only collected after resolution.
+      sql: 'SELECT t.*
+
+        FROM novamart.support_ticket t
+
+        WHERE t.ticket_status = ''RESOLVED'' AND t.csat_score IS NOT NULL'
+      sql_column_is:
+      - d6083c7d-b671-4f5e-88f4-004d1bbd9cbd
+      - 439b27d9-4b82-432c-992a-58b6ed792d7a
+      - 97514365-caf3-40ab-842c-506b4c259087
+      - 7c562b29-965c-4fef-ad89-3f37e8c71eec
+      - c98261c4-44c1-4001-8731-3996319ff5a2
+      - c2272260-47ca-4b44-bb79-cb038773957e
+      - efb782f9-3397-402a-a788-d48ebc03afa7
+      - 16ccfa45-a4ef-4845-8f26-e0f2c695c8c4
+      term_id: f7d3d105-e5d8-4d76-905f-479c7fcde9d9
+    - id: aceb198c-fc02-4e17-a696-bdc8f0be001c
+      name: Real Customer
+      description: Excludes internal QA/load-test accounts (is_test_acct).
+      sql: 'SELECT c.*
+
+        FROM novamart.customer c
+
+        WHERE c.is_test_acct = false'
+      sql_column_is:
+      - 1ae29ba6-29a2-4de5-9884-0d6b3c4a50e7
+      - c1d48b44-5981-4ba0-8c68-0b7ad61396b2
+      - bf350753-7f1c-49e5-bfef-1f05ace68b5e
+      - 1ef1a6ca-a919-4c40-a268-db6b4b24be67
+      - ee7dfb23-ea73-4e06-9b74-370a0e6ef349
+      - bb3d484e-6d06-4cb3-93ba-99e3387aa436
+      - a25d9a6f-f93d-4e03-81e4-95d6f0955215
+      - 1aa12de3-b3d3-4784-8d9d-93e9b6bce229
+      - 6fb934a7-ca7c-444e-a728-566ff4c22202
+      term_id: 6169d3ca-4c54-4347-8b62-8227be2c212a
+    - id: 4029b663-8a3b-4c16-9683-cd4494cb6762
+      name: Recognized Order
+      description: 'Orders that count in business reporting: status SHIPPED, DELIVERED
+        or RETURNED, placed by a non-test customer. PENDING/PAID are not yet recognized;
+        CANCELLED never is.'
+      sql: 'SELECT o.*
+
+        FROM novamart.sales_order o
+
+        JOIN novamart.customer c ON c.cust_id = o.cust_id
+
+        WHERE o.order_status IN (''SHIPPED'', ''DELIVERED'', ''RETURNED'') AND c.is_test_acct
+        = false'
+      sql_column_is:
+      - 27628481-93b0-4fce-ad35-55e3dfe5c166
+      - c1d48b44-5981-4ba0-8c68-0b7ad61396b2
+      - 999f8999-a996-493c-bc77-80e9a7305d4b
+      - c680df67-2ac1-49ba-bc32-3e1c14929d98
+      - 06ece88e-0a8d-4405-b398-1b44efd16987
+      - 696e9947-b46c-4c2e-b209-d472e462fd29
+      - 994fc5ae-0beb-4e12-873e-5aad6baa7b8b
+      - 0682088b-0826-440c-a650-6d244719dcdf
+      - 4a7a823d-ddaa-4299-bade-74a0303be017
+      - 15a08d14-ad40-4300-9b94-54cae65d155e
+      - 68c21d9a-16de-4c0b-a08b-3d28f5ae49dd
+      - 6fb934a7-ca7c-444e-a728-566ff4c22202
+      - cff9b13a-7434-4a63-9589-497f85d884d6
+      term_id: 929d25c9-6d74-4590-99a8-bed4dfb4de74
+    - id: bed1b2f4-0092-4682-b0e6-d3ebd43a0e19
+      name: Recognized Order Count
+      description: 'Number of recognized orders. Synonyms: orders, number of orders,
+        order volume.'
+      sql: 'SELECT COUNT(DISTINCT o.order_id) AS order_count
+
+        FROM novamart.sales_order o
+
+        JOIN novamart.customer c ON c.cust_id = o.cust_id
+
+        WHERE o.order_status IN (''SHIPPED'', ''DELIVERED'', ''RETURNED'') AND c.is_test_acct
+        = false'
+      sql_column_is:
+      - c1d48b44-5981-4ba0-8c68-0b7ad61396b2
+      - 999f8999-a996-493c-bc77-80e9a7305d4b
+      - 696e9947-b46c-4c2e-b209-d472e462fd29
+      - 994fc5ae-0beb-4e12-873e-5aad6baa7b8b
+      - 6fb934a7-ca7c-444e-a728-566ff4c22202
+      term_id: 929d25c9-6d74-4590-99a8-bed4dfb4de74
+    - id: bac157ee-b3dc-44f9-a268-3dd519eb715c
+      name: Return Rate
+      description: 'Share of recognized orders with at least one refund (a fraction
+        between 0 and 1). Synonyms: refund rate, returns.'
+      sql: 'SELECT ROUND(COUNT(DISTINCT orf.order_id)::numeric / NULLIF(COUNT(DISTINCT
+        o.order_id), 0), 4) AS return_rate
+
+        FROM novamart.sales_order o
+
+        JOIN novamart.customer c ON c.cust_id = o.cust_id
+
+        LEFT JOIN novamart.refund orf ON orf.order_id = o.order_id
+
+        WHERE o.order_status IN (''SHIPPED'', ''DELIVERED'', ''RETURNED'') AND c.is_test_acct
+        = false'
+      sql_column_is:
+      - c1d48b44-5981-4ba0-8c68-0b7ad61396b2
+      - 1d587c09-9d78-4e23-aa2c-4779cf318c6b
+      - 999f8999-a996-493c-bc77-80e9a7305d4b
+      - 696e9947-b46c-4c2e-b209-d472e462fd29
+      - 994fc5ae-0beb-4e12-873e-5aad6baa7b8b
+      - 6fb934a7-ca7c-444e-a728-566ff4c22202
+      term_id: 458c4d42-b115-4d49-b52c-0e8b28418f6b
+    table: []
+    sql: []
+    bridge_table: []
+  custom_analyses: []
+zones: []

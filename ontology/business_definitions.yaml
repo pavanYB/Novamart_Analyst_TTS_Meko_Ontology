@@ -1,0 +1,450 @@
+# NovaMart business glossary: what the domain experts certify on top of the
+# ontology that NVIDIA Auto Ontology drafts from the YugabyteDB catalog.
+#
+# - term_descriptions: certified descriptions for the terms Auto Ontology generates,
+#   located by the table the term maps to.
+# - semantic_model:    certified measures, filters, dimensions, join paths and calendar rules;
+#                      SQL is compiled from these (ontology/semantic.py), never written by the LLM.
+# - sql_attributes:    other certified SQL pushed to Auto Ontology as-is.
+# - acronyms:          business shorthand the agent should expand.
+# - golden_questions:  demo questions with the reference SQL used to score answers.
+
+term_descriptions:
+  sales_order: >-
+    A customer order. Amounts on the order header (total_amt, tax_amt, shipping_fee) are in the
+    order's LOCAL currency (currency_cd) and total_amt INCLUDES tax and shipping, so never use
+    total_amt for revenue. An order is RECOGNIZED (counts toward revenue, AOV and order counts) only
+    when order_status is SHIPPED, DELIVERED or RETURNED and the customer is not a test account.
+    PENDING/PAID are not yet recognized and CANCELLED never is. The sales region of an order is its
+    ship-to region (ship_region_id), not the customer's home region. Fiscal years start on
+    February 1 and are named by the calendar year they start in: FY2026 = 2026-02-01 .. 2027-01-31.
+  sales_order_line: >-
+    One product line on an order. unit_price_lcl and line_disc_lcl are in the order's local
+    currency. Line net amount = qty * unit_price_lcl - line_disc_lcl, converted to USD with fx_rate
+    on the order date, minus any refund on that line. This is the basis of all revenue metrics.
+  customer: >-
+    A NovaMart customer. Rows with is_test_acct = true are internal QA/load-test accounts and must
+    be excluded from every business metric. cust_status is a CRM flag (A=active profile,
+    I=inactive, C=closed) and is NOT the definition of an active customer; see the Active Customer
+    filter. region_id is the customer's home/billing region.
+  payment: >-
+    Payment attempts. Includes FAILED retries and VOIDED authorizations; only CAPTURED rows are
+    money received. Amounts are local currency and include tax and shipping. Do not use payments
+    for revenue; use Net Revenue.
+  refund: >-
+    Money returned to customers, in the original order's local currency, tied to an order line.
+    Refunds reduce Net Revenue of the original order (attributed to the order date).
+  fx_rate: >-
+    Daily currency conversion: amount_usd = amount_lcl * usd_per_unit, joined on currency_cd and
+    rate_dt = the order date (CAST(order_ts AS DATE)).
+  inventory_snapshot: >-
+    Monthly inventory snapshots (1st of each month). Quantities are point-in-time balances: never
+    sum across snapshot dates. Current inventory = the latest snapshot_dt only. Available units =
+    on_hand_qty - reserved_qty.
+  shipment: >-
+    Outbound shipment of an order from a warehouse. A delivery is LATE when delivered_ts is more
+    than 5 days after shipped_ts (carrier SLA). Shipments without delivered_ts are in transit.
+  support_ticket: >-
+    Customer support tickets. CSAT is collected only after resolution: average csat_score over
+    tickets with ticket_status = 'RESOLVED' and a non-null score.
+  product_category: >-
+    Two-level category hierarchy. Rows with parent_cat_id IS NULL are top-level categories
+    (Electronics, Home & Kitchen, Apparel, Sports & Outdoors, Beauty); products point at the leaf
+    sub-category, so roll up through parent_cat_id for top-level reporting.
+
+# ---------------------------------------------------------------------------------------------
+# Semantic model: the certified, composable part of the ontology. SQL is never written by the
+# LLM: it picks concepts (a measure, dimensions, filters, a period) and ontology/semantic.py
+# compiles them using only what is defined here. A measure always carries its mandatory filters,
+# joins only follow certified many-to-one paths, and unsupported combinations are rejected.
+# certify pushes every measure and filter to Auto Ontology as a certified SQL attribute.
+semantic_model:
+  schema: novamart
+
+  # Aliases for the tables (and derived tables) concepts are defined on.
+  tables:
+    l:   {table: sales_order_line}
+    o:   {table: sales_order}
+    c:   {table: customer}
+    fx:  {table: fx_rate}
+    lr:  {sql: "(SELECT line_id, SUM(refund_amt_lcl) AS refund_amt_lcl FROM novamart.refund GROUP BY line_id)",
+          description: refunds rolled up to one row per order line}
+    orf: {table: refund}
+    p:   {table: product}
+    sub: {table: product_category, description: the product's leaf (sub-)category}
+    top: {table: product_category, description: the top-level category above the leaf}
+    ch:  {table: ref_channel}
+    srg: {table: ref_region, description: the order's ship-to region (its sales region)}
+    crg: {table: ref_region, description: the customer's home/billing region}
+    s:   {table: shipment}
+    w:   {table: warehouse}
+    wrg: {table: ref_region, description: the warehouse's region}
+    i:   {table: inventory_snapshot}
+    t:   {table: support_ticket}
+
+  # Certified join paths, always from the many side to the one side. fan_out joins go the other
+  # way and are only used by a measure that names them in `needs`.
+  joins:
+    - {from: l,   to: o,   condition: "o.order_id = l.order_id"}
+    - {from: l,   to: lr,  condition: "lr.line_id = l.line_id", type: left}
+    - {from: l,   to: p,   condition: "p.prod_id = l.prod_id"}
+    - {from: o,   to: c,   condition: "c.cust_id = o.cust_id"}
+    - {from: o,   to: fx,  condition: "fx.currency_cd = o.currency_cd AND fx.rate_dt = CAST(o.order_ts AS DATE)"}
+    - {from: o,   to: ch,  condition: "ch.channel_id = o.channel_id"}
+    - {from: o,   to: srg, condition: "srg.region_id = o.ship_region_id"}
+    - {from: o,   to: orf, condition: "orf.order_id = o.order_id", type: left, fan_out: true}
+    - {from: c,   to: crg, condition: "crg.region_id = c.region_id"}
+    - {from: p,   to: sub, condition: "sub.cat_id = p.cat_id"}
+    - {from: sub, to: top, condition: "top.cat_id = COALESCE(sub.parent_cat_id, sub.cat_id)"}
+    - {from: s,   to: o,   condition: "o.order_id = s.order_id"}
+    - {from: s,   to: w,   condition: "w.warehouse_id = s.warehouse_id"}
+    - {from: i,   to: w,   condition: "w.warehouse_id = i.warehouse_id"}
+    - {from: i,   to: p,   condition: "p.prod_id = i.prod_id"}
+    - {from: w,   to: wrg, condition: "wrg.region_id = w.region_id"}
+    - {from: t,   to: c,   condition: "c.cust_id = t.cust_id"}
+    - {from: t,   to: o,   condition: "o.order_id = t.order_id", type: left}
+
+  # Named business filters. A measure's mandatory filters are always applied.
+  filters:
+    recognized_order:
+      name: Recognized Order
+      term: sales_order
+      anchor: o
+      needs: [c]
+      sql: "o.order_status IN ('SHIPPED', 'DELIVERED', 'RETURNED') AND c.is_test_acct = false"
+      description: >-
+        Orders that count in business reporting: status SHIPPED, DELIVERED or RETURNED, placed by a
+        non-test customer. PENDING/PAID are not yet recognized; CANCELLED never is.
+    real_customer:
+      name: Real Customer
+      term: customer
+      anchor: c
+      sql: "c.is_test_acct = false"
+      description: Excludes internal QA/load-test accounts (is_test_acct).
+    active_customer:
+      name: Active Customer
+      term: customer
+      anchor: c
+      sql: >-
+        EXISTS (SELECT 1 FROM novamart.sales_order ao WHERE ao.cust_id = c.cust_id
+        AND ao.order_status IN ('SHIPPED', 'DELIVERED', 'RETURNED') AND ao.order_ts >= CURRENT_DATE - 90)
+      description: >-
+        A customer with at least one recognized order in the trailing 90 days. cust_status is a CRM
+        flag and is NOT used.
+    latest_snapshot:
+      name: Latest Inventory Snapshot
+      term: inventory_snapshot
+      anchor: i
+      sql: "i.snapshot_dt = (SELECT MAX(snapshot_dt) FROM novamart.inventory_snapshot)"
+      description: Inventory rows are monthly balances; only the most recent snapshot is current.
+    delivered_shipment:
+      name: Delivered Shipment
+      term: shipment
+      anchor: s
+      sql: "s.delivered_ts IS NOT NULL"
+      description: Shipments that have been delivered (in-transit shipments have no delivered_ts).
+    rated_resolved_ticket:
+      name: Rated Resolved Ticket
+      term: support_ticket
+      anchor: t
+      sql: "t.ticket_status = 'RESOLVED' AND t.csat_score IS NOT NULL"
+      description: CSAT is only collected after resolution.
+
+  # Certified measures. `time` is the date a measure is attributed to when a period is asked for.
+  measures:
+    net_revenue_usd:
+      name: Net Revenue (USD)
+      term: sales_order_line
+      anchor: l
+      needs: [o, fx, lr]
+      sql: "SUM((l.qty * l.unit_price_lcl - l.line_disc_lcl - COALESCE(lr.refund_amt_lcl, 0)) * fx.usd_per_unit)"
+      filters: [recognized_order]
+      time: o.order_ts
+      round: 2
+      synonyms: [revenue, sales, net sales, turnover, total revenue]
+      description: >-
+        Official revenue: line net amount (qty * unit price - line discount - refunds on the line),
+        converted to USD at the order-date fx rate, over recognized orders. Excludes tax, shipping,
+        cancelled/pending orders and test accounts.
+    gross_margin_usd:
+      name: Gross Margin (USD)
+      term: sales_order_line
+      anchor: l
+      needs: [o, fx, lr, p]
+      sql: "SUM((l.qty * l.unit_price_lcl - l.line_disc_lcl - COALESCE(lr.refund_amt_lcl, 0)) * fx.usd_per_unit - l.qty * p.std_cost_usd)"
+      filters: [recognized_order]
+      time: o.order_ts
+      round: 2
+      synonyms: [GM, margin, profit]
+      description: Net Revenue (USD) minus standard cost of goods (qty * product standard cost).
+    aov_usd:
+      name: Average Order Value (USD)
+      term: sales_order
+      anchor: l
+      needs: [o, fx, lr]
+      sql: "SUM((l.qty * l.unit_price_lcl - l.line_disc_lcl - COALESCE(lr.refund_amt_lcl, 0)) * fx.usd_per_unit) / NULLIF(COUNT(DISTINCT o.order_id), 0)"
+      filters: [recognized_order]
+      time: o.order_ts
+      round: 2
+      synonyms: [AOV, average basket, average order size]
+      description: Net Revenue (USD) divided by the number of recognized orders.
+    order_count:
+      name: Recognized Order Count
+      term: sales_order
+      anchor: o
+      sql: "COUNT(DISTINCT o.order_id)"
+      filters: [recognized_order]
+      time: o.order_ts
+      synonyms: [orders, number of orders, order volume]
+      description: Number of recognized orders.
+    active_customer_count:
+      name: Active Customer Count
+      term: customer
+      anchor: c
+      sql: "COUNT(DISTINCT c.cust_id)"
+      filters: [real_customer, active_customer]
+      synonyms: [active customers, active users]
+      description: >-
+        Number of active customers right now (recognized order in the trailing 90 days). The 90-day
+        window is part of the definition, so no period applies.
+    customer_count:
+      name: Customer Count
+      term: customer
+      anchor: c
+      sql: "COUNT(DISTINCT c.cust_id)"
+      filters: [real_customer]
+      time: c.signup_dt
+      synonyms: [customers, customer base, signups, new customers]
+      description: >-
+        Number of real (non-test) customers. With a period, counts customers who signed up in it.
+    return_rate:
+      name: Return Rate
+      term: refund
+      anchor: o
+      needs: [orf]
+      sql: "COUNT(DISTINCT orf.order_id)::numeric / NULLIF(COUNT(DISTINCT o.order_id), 0)"
+      filters: [recognized_order]
+      time: o.order_ts
+      round: 4
+      synonyms: [refund rate, returns]
+      description: Share of recognized orders with at least one refund (a fraction between 0 and 1).
+    available_units:
+      name: Available Inventory Units
+      term: inventory_snapshot
+      anchor: i
+      sql: "SUM(i.on_hand_qty - i.reserved_qty)"
+      filters: [latest_snapshot]
+      synonyms: [inventory, stock, units available, stock on hand]
+      description: >-
+        Units available to sell right now: on hand minus reserved, from the latest snapshot only
+        (snapshots are never summed across dates, so no period applies).
+    late_delivery_rate:
+      name: Late Delivery Rate
+      term: shipment
+      anchor: s
+      sql: "AVG(CASE WHEN s.delivered_ts > s.shipped_ts + INTERVAL '5 days' THEN 1.0 ELSE 0.0 END)"
+      filters: [delivered_shipment]
+      time: s.shipped_ts
+      round: 4
+      synonyms: [late deliveries, SLA misses, late shipments]
+      description: >-
+        Share of delivered shipments delivered more than 5 days after shipping (a fraction between
+        0 and 1), attributed to the ship date.
+    csat:
+      name: CSAT
+      term: support_ticket
+      anchor: t
+      sql: "AVG(t.csat_score)"
+      filters: [rated_resolved_ticket]
+      time: t.opened_ts
+      round: 2
+      synonyms: [customer satisfaction, satisfaction score]
+      description: Average customer satisfaction score (1-5) on resolved tickets that have a score.
+
+  # Dimensions a measure can be grouped or filtered by (only where a certified path exists).
+  dimensions:
+    sales_channel:    {name: Sales Channel, columns: [ch.channel_cd], profile: true,
+                       description: "Channel the order was placed in (WEB, APP, STORE, MKTPL)"}
+    sales_territory:  {name: Sales Territory, columns: [srg.sales_territory], profile: true,
+                       description: "Sales territory (NA, EMEA, APAC) of the order's ship-to region"}
+    sales_region:     {name: Sales Region, columns: [srg.region_nm], profile: true,
+                       description: "The order's ship-to region; this is the sales region of an order"}
+    ship_country:     {name: Ship-to Country, columns: [srg.country_cd], profile: true,
+                       description: Country code of the order's ship-to region}
+    order_currency:   {name: Order Currency, columns: [o.currency_cd], profile: true,
+                       description: Local currency the order was placed in}
+    customer:         {name: Customer, columns: [c.cust_id, c.cust_nm], filter_column: c.cust_nm,
+                       description: An individual customer (id and name)}
+    customer_segment: {name: Customer Segment, columns: [c.segment_cd], profile: true,
+                       description: "Customer segment (B2C, B2B, VIP)"}
+    loyalty_tier:     {name: Loyalty Tier, columns: [c.loyalty_tier], profile: true,
+                       description: Loyalty program tier (NULL when not enrolled)}
+    customer_region:  {name: Customer Home Region, columns: [crg.region_nm], profile: true,
+                       description: "The customer's home/billing region (not the sales region)"}
+    top_category:     {name: Top-level Category, columns: [top.cat_nm], profile: true,
+                       description: "Top-level product category (Electronics, Apparel, ...)"}
+    sub_category:     {name: Sub-category, columns: [sub.cat_nm],
+                       description: Leaf product category a product belongs to}
+    product:          {name: Product, columns: [p.sku, p.prod_nm], filter_column: p.prod_nm,
+                       description: An individual product (SKU and name)}
+    warehouse:        {name: Warehouse, columns: [w.wh_cd], profile: true,
+                       description: Warehouse code}
+    carrier:          {name: Carrier, columns: [s.carrier_cd], profile: true,
+                       description: Shipping carrier}
+    ticket_priority:  {name: Ticket Priority, columns: [t.priority_cd], profile: true,
+                       description: "Support ticket priority (P1 highest, P2, P3)"}
+
+  time:
+    fiscal_year_start_month: 2
+    rules: >-
+      A year, quarter or month named WITHOUT the words "fiscal" or "FY" is a CALENDAR period
+      (2025 = 2025-01-01 .. 2025-12-31). Use the fiscal calendar only when the question says fiscal
+      or FY. NovaMart's fiscal year starts on February 1 and is named by the calendar year it starts
+      in: FY2026 = 2026-02-01 .. 2027-01-31 and fiscal Q3 2026 = 2026-08-01 .. 2026-10-31. A
+      measure without a time attribution (current snapshots, trailing windows) takes no period.
+      Relative windows ("last 90 days", "past month", "this year so far") are trailing windows
+      ending today: use last_n_days (past month = 30, past quarter = 90, past year = 365) and never
+      compute calendar dates for them.
+
+# Other certified SQL attributes pushed to Auto Ontology as-is.
+sql_attributes:
+  - name: Fiscal Year and Quarter
+    table: sales_order
+    description: >-
+      NovaMart fiscal calendar: the fiscal year starts February 1 and is named by the calendar
+      year it starts in. Shift the date back one month, then take the calendar year/quarter.
+      FY2026 Q3 = 2026-08-01 .. 2026-10-31.
+    expression: |
+      SELECT EXTRACT(YEAR FROM o.order_ts - INTERVAL '1 month') AS fiscal_year,
+             EXTRACT(QUARTER FROM o.order_ts - INTERVAL '1 month') AS fiscal_quarter
+      FROM novamart.sales_order o
+
+acronyms:
+  - {name: AOV, description: Average Order Value = Net Revenue (USD) / recognized orders}
+  - {name: FY, description: "Fiscal year; NovaMart FY starts Feb 1 and is named by its start year"}
+  - {name: CSAT, description: Customer satisfaction score (1-5) on resolved support tickets}
+  - {name: GM, description: Gross Margin (USD) = Net Revenue minus standard cost}
+  - {name: SLA, description: "Delivery SLA: delivered within 5 days of shipping"}
+
+golden_questions:
+  - id: revenue_2025
+    question: What was our total revenue in 2025?
+    sql: |
+      SELECT ROUND(SUM((l.qty * l.unit_price_lcl - l.line_disc_lcl - COALESCE(r.amt, 0)) * fx.usd_per_unit), 2) AS net_revenue_usd
+      FROM novamart.sales_order_line l
+      JOIN novamart.sales_order o ON o.order_id = l.order_id
+      JOIN novamart.customer c ON c.cust_id = o.cust_id
+      JOIN novamart.fx_rate fx ON fx.currency_cd = o.currency_cd AND fx.rate_dt = CAST(o.order_ts AS DATE)
+      LEFT JOIN (SELECT line_id, SUM(refund_amt_lcl) amt FROM novamart.refund GROUP BY line_id) r ON r.line_id = l.line_id
+      WHERE o.order_status IN ('SHIPPED','DELIVERED','RETURNED') AND NOT c.is_test_acct
+        AND o.order_ts >= '2025-01-01' AND o.order_ts < '2026-01-01'
+
+  - id: revenue_fq3
+    question: What was revenue in fiscal Q3 2026?
+    sql: |
+      SELECT ROUND(SUM((l.qty * l.unit_price_lcl - l.line_disc_lcl - COALESCE(r.amt, 0)) * fx.usd_per_unit), 2) AS net_revenue_usd
+      FROM novamart.sales_order_line l
+      JOIN novamart.sales_order o ON o.order_id = l.order_id
+      JOIN novamart.customer c ON c.cust_id = o.cust_id
+      JOIN novamart.fx_rate fx ON fx.currency_cd = o.currency_cd AND fx.rate_dt = CAST(o.order_ts AS DATE)
+      LEFT JOIN (SELECT line_id, SUM(refund_amt_lcl) amt FROM novamart.refund GROUP BY line_id) r ON r.line_id = l.line_id
+      WHERE o.order_status IN ('SHIPPED','DELIVERED','RETURNED') AND NOT c.is_test_acct
+        AND o.order_ts >= '2026-08-01' AND o.order_ts < '2026-11-01'
+
+  - id: active_customers
+    question: How many active customers do we have?
+    sql: |
+      SELECT COUNT(*) AS active_customers FROM novamart.customer c
+      WHERE NOT c.is_test_acct AND EXISTS (
+        SELECT 1 FROM novamart.sales_order o WHERE o.cust_id = c.cust_id
+          AND o.order_status IN ('SHIPPED','DELIVERED','RETURNED') AND o.order_ts >= CURRENT_DATE - 90)
+
+  - id: aov_by_channel
+    question: What is the average order value by sales channel in 2026?
+    sql: |
+      SELECT ch.channel_cd, ROUND(SUM((l.qty * l.unit_price_lcl - l.line_disc_lcl - COALESCE(r.amt, 0)) * fx.usd_per_unit) / COUNT(DISTINCT o.order_id), 2) AS aov_usd
+      FROM novamart.sales_order o
+      JOIN novamart.ref_channel ch ON ch.channel_id = o.channel_id
+      JOIN novamart.sales_order_line l ON l.order_id = o.order_id
+      JOIN novamart.customer c ON c.cust_id = o.cust_id
+      JOIN novamart.fx_rate fx ON fx.currency_cd = o.currency_cd AND fx.rate_dt = CAST(o.order_ts AS DATE)
+      LEFT JOIN (SELECT line_id, SUM(refund_amt_lcl) amt FROM novamart.refund GROUP BY line_id) r ON r.line_id = l.line_id
+      WHERE o.order_status IN ('SHIPPED','DELIVERED','RETURNED') AND NOT c.is_test_acct
+        AND o.order_ts >= '2026-01-01' AND o.order_ts < '2027-01-01'
+      GROUP BY ch.channel_cd ORDER BY aov_usd DESC
+
+  - id: margin_by_top_category
+    question: What was gross margin by top-level product category in 2026?
+    sql: |
+      SELECT top.cat_nm AS category, ROUND(SUM((l.qty * l.unit_price_lcl - l.line_disc_lcl - COALESCE(r.amt, 0)) * fx.usd_per_unit - l.qty * p.std_cost_usd), 2) AS gross_margin_usd
+      FROM novamart.sales_order_line l
+      JOIN novamart.sales_order o ON o.order_id = l.order_id
+      JOIN novamart.customer c ON c.cust_id = o.cust_id
+      JOIN novamart.product p ON p.prod_id = l.prod_id
+      JOIN novamart.product_category sub ON sub.cat_id = p.cat_id
+      JOIN novamart.product_category top ON top.cat_id = COALESCE(sub.parent_cat_id, sub.cat_id)
+      JOIN novamart.fx_rate fx ON fx.currency_cd = o.currency_cd AND fx.rate_dt = CAST(o.order_ts AS DATE)
+      LEFT JOIN (SELECT line_id, SUM(refund_amt_lcl) amt FROM novamart.refund GROUP BY line_id) r ON r.line_id = l.line_id
+      WHERE o.order_status IN ('SHIPPED','DELIVERED','RETURNED') AND NOT c.is_test_acct
+        AND o.order_ts >= '2026-01-01' AND o.order_ts < '2027-01-01'
+      GROUP BY top.cat_nm ORDER BY gross_margin_usd DESC
+
+  - id: revenue_by_territory
+    question: Show revenue by sales territory for 2026.
+    sql: |
+      SELECT rg.sales_territory, ROUND(SUM((l.qty * l.unit_price_lcl - l.line_disc_lcl - COALESCE(r.amt, 0)) * fx.usd_per_unit), 2) AS net_revenue_usd
+      FROM novamart.sales_order_line l
+      JOIN novamart.sales_order o ON o.order_id = l.order_id
+      JOIN novamart.customer c ON c.cust_id = o.cust_id
+      JOIN novamart.ref_region rg ON rg.region_id = o.ship_region_id
+      JOIN novamart.fx_rate fx ON fx.currency_cd = o.currency_cd AND fx.rate_dt = CAST(o.order_ts AS DATE)
+      LEFT JOIN (SELECT line_id, SUM(refund_amt_lcl) amt FROM novamart.refund GROUP BY line_id) r ON r.line_id = l.line_id
+      WHERE o.order_status IN ('SHIPPED','DELIVERED','RETURNED') AND NOT c.is_test_acct
+        AND o.order_ts >= '2026-01-01' AND o.order_ts < '2027-01-01'
+      GROUP BY rg.sales_territory ORDER BY net_revenue_usd DESC
+
+  - id: top_customers
+    question: Who are our top 5 customers by revenue?
+    sql: |
+      SELECT c.cust_id, c.cust_nm, ROUND(SUM((l.qty * l.unit_price_lcl - l.line_disc_lcl - COALESCE(r.amt, 0)) * fx.usd_per_unit), 2) AS net_revenue_usd
+      FROM novamart.sales_order_line l
+      JOIN novamart.sales_order o ON o.order_id = l.order_id
+      JOIN novamart.customer c ON c.cust_id = o.cust_id
+      JOIN novamart.fx_rate fx ON fx.currency_cd = o.currency_cd AND fx.rate_dt = CAST(o.order_ts AS DATE)
+      LEFT JOIN (SELECT line_id, SUM(refund_amt_lcl) amt FROM novamart.refund GROUP BY line_id) r ON r.line_id = l.line_id
+      WHERE o.order_status IN ('SHIPPED','DELIVERED','RETURNED') AND NOT c.is_test_acct
+      GROUP BY c.cust_id, c.cust_nm ORDER BY net_revenue_usd DESC LIMIT 5
+
+  - id: return_rate_by_channel
+    question: What is our return rate by channel?
+    sql: |
+      SELECT ch.channel_cd, ROUND(COUNT(DISTINCT r.order_id)::numeric / COUNT(DISTINCT o.order_id), 4) AS return_rate
+      FROM novamart.sales_order o
+      JOIN novamart.customer c ON c.cust_id = o.cust_id
+      JOIN novamart.ref_channel ch ON ch.channel_id = o.channel_id
+      LEFT JOIN novamart.refund r ON r.order_id = o.order_id
+      WHERE o.order_status IN ('SHIPPED','DELIVERED','RETURNED') AND NOT c.is_test_acct
+      GROUP BY ch.channel_cd ORDER BY ch.channel_cd
+
+  - id: available_inventory
+    question: How many units are available in each warehouse right now?
+    sql: |
+      SELECT w.wh_cd, SUM(i.on_hand_qty - i.reserved_qty) AS available_units
+      FROM novamart.inventory_snapshot i
+      JOIN novamart.warehouse w ON w.warehouse_id = i.warehouse_id
+      WHERE i.snapshot_dt = (SELECT MAX(snapshot_dt) FROM novamart.inventory_snapshot)
+      GROUP BY w.wh_cd ORDER BY w.wh_cd
+
+  - id: late_deliveries
+    question: What percentage of deliveries were late in 2026?
+    sql: |
+      SELECT ROUND(100 * AVG(CASE WHEN s.delivered_ts > s.shipped_ts + INTERVAL '5 days' THEN 1.0 ELSE 0.0 END), 2) AS late_pct
+      FROM novamart.shipment s
+      WHERE s.delivered_ts IS NOT NULL AND s.shipped_ts >= '2026-01-01' AND s.shipped_ts < '2027-01-01'
+
+  - id: csat_p1
+    question: What is the average CSAT for P1 support tickets?
+    sql: |
+      SELECT ROUND(AVG(t.csat_score), 2) AS csat
+      FROM novamart.support_ticket t
+      WHERE t.priority_cd = 'P1' AND t.ticket_status = 'RESOLVED' AND t.csat_score IS NOT NULL

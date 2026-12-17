@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NovaMart · Text-to-SQL with vs without ontology</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #fff; --ink: #1d2433; --muted: #667085; --line: #e4e7ec;
+    --bad: #b42318; --bad-bg: #fef3f2; --good: #067647; --good-bg: #ecfdf3; --warn: #b54708; --warn-bg: #fffaeb;
+    --accent: #76b900; --yb: #ff6e42;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  header { background: #101828; color: #fff; padding: 14px 24px; display: flex; align-items: center; gap: 16px; }
+  header h1 { font-size: 17px; margin: 0; font-weight: 600; }
+  header .sub { color: #98a2b3; font-size: 12.5px; }
+  header .pill { margin-left: auto; font-size: 12px; color: #d0d5dd; }
+  main { max-width: 1400px; margin: 0 auto; padding: 18px 24px 120px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .chip { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 5px 12px; cursor: pointer; font-size: 13px; }
+  .chip:hover { border-color: #98a2b3; }
+  form { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,.96); border-top: 1px solid var(--line); padding: 12px 24px; }
+  form .row { max-width: 1400px; margin: 0 auto; display: flex; gap: 10px; align-items: center; }
+  form input[type=text] { flex: 1; padding: 11px 14px; font-size: 15px; border: 1px solid #d0d5dd; border-radius: 10px; }
+  form select, form button { padding: 10px 12px; border-radius: 10px; border: 1px solid #d0d5dd; background: #fff; font-size: 13px; }
+  form button { background: #101828; color: #fff; border-color: #101828; cursor: pointer; font-weight: 600; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; margin: 16px 0; overflow: hidden; }
+  .card > .q { padding: 14px 18px; font-size: 16px; font-weight: 600; border-bottom: 1px solid var(--line); display: flex; gap: 10px; align-items: baseline; }
+  .card > .q .golden-note { font-weight: 400; color: var(--muted); font-size: 12.5px; margin-left: auto; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; }
+  .side { padding: 14px 18px; min-width: 0; }
+  .side + .side { border-left: 1px solid var(--line); }
+  .side h3 { margin: 0 0 4px; font-size: 14px; display: flex; gap: 8px; align-items: center; }
+  .side h3 .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .side .desc { color: var(--muted); font-size: 12.5px; margin-bottom: 10px; }
+  .summary { border-radius: 10px; padding: 9px 12px; font-size: 13px; margin-bottom: 10px; }
+  .summary.bad { background: var(--bad-bg); color: var(--bad); }
+  .summary.good { background: var(--good-bg); color: var(--good); }
+  .summary.warn { background: var(--warn-bg); color: var(--warn); }
+  .run { border: 1px solid var(--line); border-radius: 10px; margin-bottom: 10px; }
+  .run .head { display: flex; gap: 8px; align-items: center; padding: 7px 10px; font-size: 12.5px; border-bottom: 1px solid var(--line); background: #fcfcfd; border-radius: 10px 10px 0 0; }
+  .badge { font-size: 11.5px; padding: 1px 8px; border-radius: 999px; font-weight: 600; }
+  .badge.ok { background: var(--good-bg); color: var(--good); }
+  .badge.no { background: var(--bad-bg); color: var(--bad); }
+  .badge.na { background: #f2f4f7; color: var(--muted); }
+  .run .elapsed { margin-left: auto; color: var(--muted); }
+  pre { margin: 0; padding: 9px 10px; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-word; background: #f9fafb; max-height: 230px; overflow: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+  th, td { padding: 4px 10px; border-top: 1px solid var(--line); text-align: left; white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; background: #fcfcfd; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .tablewrap { overflow-x: auto; }
+  .err { color: var(--bad); padding: 8px 10px; font-size: 12.5px; }
+  .answer { padding: 8px 10px; font-size: 12.5px; color: #344054; border-top: 1px solid var(--line); }
+  .spinner { color: var(--muted); font-size: 13px; padding: 10px 0; }
+  .golden { border-top: 1px dashed var(--line); padding: 12px 18px; background: #fcfcfd; }
+  .golden summary { cursor: pointer; font-size: 13px; color: var(--muted); }
+  .hl { background: #fff3c4; }
+  details > summary { list-style: none; }
+  details > summary::-webkit-details-marker { display: none; }
+  .intro { color: var(--muted); font-size: 13px; margin: 4px 0 12px; }
+  .meko { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; margin: 0 0 14px; }
+  .meko > summary { padding: 10px 16px; cursor: pointer; font-size: 13.5px; display: flex; gap: 10px; align-items: center; }
+  .meko > summary b { color: #5b21b6; }
+  .meko .inner { padding: 0 16px 12px; }
+  .meko .teach { display: flex; gap: 8px; margin: 4px 0 10px; }
+  .meko .teach input { flex: 1; padding: 8px 12px; border: 1px solid #d0d5dd; border-radius: 8px; font-size: 13px; }
+  .meko .teach button, .remember { padding: 6px 12px; border-radius: 8px; border: 1px solid #c4b5fd; background: #f5f3ff; color: #5b21b6; font-size: 12.5px; cursor: pointer; font-weight: 600; }
+  .mem { display: flex; gap: 8px; align-items: baseline; font-size: 12.5px; padding: 5px 0; border-top: 1px solid var(--line); }
+  .mem .kind { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: #f5f3ff; color: #5b21b6; font-weight: 600; white-space: nowrap; }
+  .mem .kind.gap { background: var(--warn-bg); color: var(--warn); }
+  .mem .body { flex: 1; white-space: pre-wrap; }
+  .mem .x { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 14px; }
+  .recalled { border: 1px solid #ddd6fe; background: #faf5ff; border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; font-size: 12.5px; color: #4c1d95; }
+  .recalled ul { margin: 4px 0 0; padding-left: 18px; }
+  .recalled .skipped { margin-top: 6px; color: #8b8b9a; }
+  .recalled .skipped summary { cursor: pointer; }
+  .badge.mem { background: #ede9fe; color: #5b21b6; }
+  .gaps { margin-top: 14px; }
+  .gaps h4 { margin: 0 0 4px; font-size: 13px; }
+  .gaps .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .gaps .col { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; }
+  .gaps .col .who { font-size: 11.5px; color: var(--muted); margin-bottom: 6px; }
+  .gaps .row { display: flex; gap: 8px; align-items: baseline; font-size: 12.5px; padding: 6px 0; border-top: 1px solid var(--line); }
+  .gaps .row .n { font-weight: 700; min-width: 28px; color: #475467; }
+  .gaps .row .q { flex: 1; }
+  .gaps .row .miss { display: block; color: var(--muted); font-size: 11.5px; }
+  .gapbox { border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; font-size: 12.5px; border: 1px solid; }
+  .gapbox.concept { background: #ecfdf3; border-color: #abefc6; color: #05603a; }
+  .gapbox.shape { background: #eff8ff; border-color: #b2ddff; color: #175cd3; }
+  .gapbox.unclassified { background: #f9fafb; border-color: #eaecf0; color: #475467; }
+  .run .head .remember { margin-left: 8px; padding: 2px 8px; font-size: 11.5px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>NovaMart Analyst — does the ontology make text-to-SQL correct and consistent?</h1>
+    <div class="sub">YugabyteDB (16 tables, ~540k rows) · ontology by NVIDIA Auto Ontology · same Nemotron model on both sides</div>
+  </div>
+  <div class="pill" id="meta"></div>
+</header>
+<main>
+  <div class="intro">Each question is asked <b>several times</b> on each side. Left: the LLM sees only the database schema.
+    Right: answers are grounded in the ontology (certified terms, metrics, join paths). A green ✓ means the result matches the governed (certified) answer.</div>
+  <details class="meko" id="meko" hidden><summary><b>MEKO agent context memory</b><span id="mekoCount" style="color:var(--muted)"></span></summary>
+    <div class="inner">
+      <div class="teach"><input id="teachText" placeholder="Teach MEKO a team convention, e.g. Big accounts means customers in the B2B segment" autocomplete="off"><button type="button" id="teachBtn">Remember</button></div>
+      <div id="mekoList"></div>
+      <div class="gaps" id="gaps" hidden>
+        <h4>Gap backlog <span style="color:var(--muted);font-weight:400">· questions the ontology couldn't answer, most asked first</span></h4>
+        <div class="cols">
+          <div class="col"><b>Concept gaps</b><div class="who">Missing measure, dimension or relationship → experts certify it in Auto Ontology, no code</div><div id="gapsConcept"></div></div>
+          <div class="col"><b>Shape gaps</b><div class="who">Concepts exist, but the query shape isn't supported → add it to the compiler once, for every measure</div><div id="gapsShape"></div></div>
+        </div>
+        <div id="gapsOther"></div>
+      </div>
+    </div></details>
+  <div class="controls" id="chips"></div>
+  <div id="feed"></div>
+</main>
+<form id="f">
+  <div class="row">
+    <input type="text" id="q" placeholder="Ask a question about NovaMart in English, e.g. What was our total revenue in 2025?" autocomplete="off">
+    <select id="left" title="Engine for the left side">
+      <option value="baseline">Left: raw schema only</option>
+      <option value="ontology_compiled">Left: compiled from ontology, no memory</option>
+    </select>
+    <select id="engine" title="Engine for the 'with ontology' side">
+      <option value="ontology_meko">Right: compiled from ontology + MEKO memory</option>
+      <option value="ontology_compiled">With ontology: SQL compiled from the ontology</option>
+      <option value="auto_ontology">With ontology: Auto Ontology agent</option>
+      <option value="ontology_prompt">With ontology: same LLM + exported ontology</option>
+    </select>
+    <select id="runs" title="Runs per side">
+      <option value="1">1 run</option><option value="3" selected>3 runs</option><option value="5">5 runs</option>
+    </select>
+    <button>Ask</button>
+  </div>
+</form>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = v => typeof v === 'number' ? (Number.isInteger(v) ? v.toLocaleString() : v.toLocaleString(undefined, {maximumFractionDigits: 4})) : esc(v);
+
+async function init() {
+  const m = await (await fetch('/api/meta')).json();
+  $('#meta').textContent = `${m.model} · temperature ${m.temperature}`;
+  if (!m.ontology_snapshot) $('#engine option[value=ontology_prompt]').disabled = true;
+  if (!m.auto_ontology_token) $('#engine option[value=auto_ontology]').disabled = true;
+  if (!m.semantic_model) { $('#engine option[value=ontology_compiled]').disabled = true; $('#left option[value=ontology_compiled]').disabled = true; }
+  if (!m.meko || !m.semantic_model) $('#engine option[value=ontology_meko]').disabled = true;
+  if (m.meko) { $('#meko').hidden = false; loadMemories(); }
+  const firstOk = [...$('#engine').options].find(o => !o.disabled); if (firstOk) $('#engine').value = firstOk.value;
+  for (const q of m.questions) {
+    const b = document.createElement('button'); b.className = 'chip'; b.type = 'button'; b.textContent = q;
+    b.onclick = () => { $('#q').value = q; submit(); }; $('#chips').appendChild(b);
+  }
+}
+
+function table(cols, rows) {
+  if (!rows || !rows.length) return '<div class="err" style="color:var(--muted)">(no rows)</div>';
+  return `<div class="tablewrap"><table><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr>` +
+    rows.slice(0, 8).map(r => `<tr>${r.map(v => `<td class="${typeof v === 'number' ? 'num' : ''}">${fmt(v)}</td>`).join('')}</tr>`).join('') +
+    `</table></div>` + (rows.length > 8 ? `<div class="err" style="color:var(--muted)">… ${rows.length - 8} more rows</div>` : '');
+}
+
+const KIND = {convention: 'convention', confirmed_plan: 'confirmed plan', correction: 'correction', gap: 'gap'};
+async function loadMemories() {
+  const {memories = []} = await (await fetch('/api/meko/memories')).json();
+  $('#mekoCount').textContent = `· ${memories.length} memor${memories.length === 1 ? 'y' : 'ies'} in datapack MEKO-YDB-Ontology-Demo`;
+  $('#mekoList').innerHTML = memories.map(m => `<div class="mem"><span class="kind ${m.kind}">${KIND[m.kind] || esc(m.kind)}</span>
+    <span class="body">${esc(m.body)}</span><button class="x" title="Forget" onclick="forget('${esc(m.id)}')">×</button></div>`).join('') ||
+    '<div class="mem" style="color:var(--muted)">Nothing remembered yet.</div>';
+  loadGaps();
+}
+async function forget(id) { await fetch('/api/meko/memories/' + id, {method: 'DELETE'}); loadMemories(); }
+async function loadGaps() {
+  const g = await (await fetch('/api/meko/gaps')).json();
+  if (!g.enabled) return;
+  const row = r => `<div class="row"><span class="n">×${r.asked}</span><span class="q">${esc(r.question)}` +
+    (r.missing ? `<span class="miss">Missing: ${esc(r.missing)}</span>` : '') + `</span></div>`;
+  const none = '<div class="row" style="color:var(--muted)">None yet.</div>';
+  $('#gapsConcept').innerHTML = g.concept.map(row).join('') || none;
+  $('#gapsShape').innerHTML = g.shape.map(row).join('') || none;
+  $('#gapsOther').innerHTML = g.unclassified.length ? `<div class="col" style="margin-top:10px"><b>Unclassified</b>${g.unclassified.map(row).join('')}</div>` : '';
+  $('#gaps').hidden = false;
+}
+$('#teachBtn').onclick = async () => {
+  const text = $('#teachText').value.trim(); if (!text) return;
+  $('#teachBtn').disabled = true;
+  await fetch('/api/meko/teach', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({text})});
+  $('#teachText').value = ''; $('#teachBtn').disabled = false; loadMemories();
+};
+async function rememberPlan(btn, question, plan) {
+  btn.disabled = true; btn.textContent = 'Saving…';
+  const r = await (await fetch('/api/meko/remember_plan', {method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({question, plan})})).json();
+  btn.textContent = r.ok ? 'Remembered in MEKO' : 'Failed'; loadMemories();
+}
+
+function renderSide(el, data, question) {
+  const {runs, distinct_sql, distinct_answers, correct} = data;
+  let cls = 'good', msg;
+  if (distinct_answers > 1) cls = 'bad'; else if (correct !== null && correct < runs.length) cls = 'warn';
+  if (correct !== null && correct === 0) cls = 'bad';
+  msg = `${runs.length} run${runs.length > 1 ? 's' : ''} → <b>${distinct_sql}</b> distinct SQL, <b>${distinct_answers}</b> distinct answer${distinct_answers > 1 ? 's' : ''}`;
+  if (correct !== null) msg += ` · <b>${correct}/${runs.length}</b> match the governed answer`;
+  let html = `<div class="summary ${cls}">${msg}</div>`;
+  if (data.gap) {
+    const g = data.gap, what = g.missing ? `: ${esc(g.missing)}` : '';
+    const next = g.type === 'concept' ? 'An expert can certify it in Auto Ontology; no code needed.'
+      : g.type === 'shape' ? 'The concepts exist; this kind of query is a compiler feature to add.' : '';
+    const label = {concept: 'Concept gap', shape: 'Shape gap'}[g.type] || 'Not answerable';
+    html += `<div class="gapbox ${esc(g.type)}"><b>${label}</b>${what}. ${next}` +
+      (data.memories ? ' Saved to the MEKO gap backlog.' : '') + `</div>`;
+    if (data.memories) setTimeout(loadMemories, 2500);  // the gap is saved in the background
+  }
+  if (data.memories) {
+    const used = data.memories.filter(m => m.applies), skipped = data.memories.filter(m => !m.applies);
+    html += `<div class="recalled"><b>MEKO: ${used.length} memor${used.length === 1 ? 'y applies' : 'ies apply'}</b>` +
+      (used.length ? '<ul>' + used.map(m => `<li>${KIND[m.kind] || esc(m.kind)}: ${esc(m.body)}</li>`).join('') + '</ul>' : ' — planning from the ontology alone') +
+      (skipped.length ? `<details class="skipped"><summary>${skipped.length} searched but not relevant to this question</summary><ul>` +
+        skipped.map(m => `<li>${KIND[m.kind] || esc(m.kind)}: ${esc(m.body)}</li>`).join('') + '</ul></details>' : '') + '</div>';
+  }
+  if (data.meko_error) html += `<div class="err">${esc(data.meko_error)}</div>`;
+  const remembers = [];
+  runs.forEach((r, i) => {
+    const badge = r.correct === true ? '<span class="badge ok">✓ correct</span>' : r.correct === false ? '<span class="badge no">✗ wrong</span>' : '<span class="badge na">not scored</span>';
+    const rem = data.memories && r.plan && r.plan_source !== 'meko' ? `<button class="remember" data-i="${i}">Remember this plan</button>` : '';
+    const src = r.plan_source === 'meko' ? '<span class="badge mem">plan from MEKO memory · 0 planner calls</span>' : '';
+    html += `<div class="run"><div class="head"><b>Run ${i + 1}</b>${badge}${src}${rem}<span class="elapsed">${r.elapsed ?? ''}s</span></div>
+      <details ${i === 0 ? 'open' : ''}><summary><pre>${esc(r.sql || '(no SQL)')}</pre></summary></details>
+      ${r.error ? `<div class="err">${esc(r.error)}</div>` : table(r.columns, r.rows)}
+      ${r.answer ? `<div class="answer">${esc(r.answer)}</div>` : ''}</div>`;
+  });
+  el.innerHTML = html;
+  el.querySelectorAll('.remember').forEach(b => b.onclick = () => rememberPlan(b, question, runs[+b.dataset.i].plan));
+  if (data.memories) setTimeout(loadMemories, 1500);
+}
+
+async function submit() {
+  const question = $('#q').value.trim(); if (!question) return;
+  const runs = +$('#runs').value, engine = $('#engine').value, leftEngine = $('#left').value;
+  const engineLabel = {
+    ontology_meko: 'Same LLM maps the question to certified ontology concepts, guided by MEKO memory (team conventions, confirmed plans); SQL compiled from the ontology',
+    ontology_compiled: 'Same LLM maps the question to certified ontology concepts; the SQL is compiled from the ontology, not written by the LLM',
+    auto_ontology: 'NVIDIA Auto Ontology agent (retrieves terms, certified metrics and join paths)',
+    ontology_prompt: 'Same LLM + prompt as left, plus the ontology exported from Auto Ontology'}[engine];
+  const card = document.createElement('div'); card.className = 'card';
+  card.innerHTML = `<div class="q">${esc(question)}<span class="golden-note"></span></div>
+    <div class="cols">
+      <div class="side"><h3><span class="dot" style="background:#98a2b3"></span>${leftEngine === 'baseline' ? 'Without ontology' : 'Ontology, no memory'}</h3>
+        <div class="desc">${leftEngine === 'baseline' ? 'Nemotron + raw schema only (tables, columns, types, foreign keys)' : engineLabel.replace(', guided by MEKO memory (team conventions, confirmed plans)', '')}</div><div class="body"><div class="spinner">Generating SQL ×${runs}…</div></div></div>
+      <div class="side"><h3><span class="dot" style="background:${engine === 'ontology_meko' ? '#7c3aed' : 'var(--accent)'}"></span>${engine === 'ontology_meko' ? 'Ontology + MEKO memory' : 'With ontology'}</h3>
+        <div class="desc">${engineLabel}</div><div class="body"><div class="spinner">Generating SQL ×${runs}… (the Auto Ontology agent takes tens of seconds per run)</div></div></div>
+    </div><div class="golden"></div>`;
+  $('#feed').prepend(card);
+  const [left, right] = card.querySelectorAll('.side .body');
+  const call = (side, eng) => fetch('/api/ask', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({question, side, runs, engine: eng})}).then(r => r.json());
+  (leftEngine === 'baseline' ? call('baseline', engine) : call('ontology', leftEngine))
+    .then(d => renderSide(left, d, question)).catch(e => left.innerHTML = `<div class="err">${esc(e)}</div>`);
+  call('ontology', engine).then(d => renderSide(right, d, question)).catch(e => right.innerHTML = `<div class="err">${esc(e)}</div>`);
+  fetch('/api/golden?question=' + encodeURIComponent(question)).then(r => r.json()).then(({golden}) => {
+    const g = card.querySelector('.golden');
+    if (!golden) { g.remove(); card.querySelector('.golden-note').textContent = 'not a golden question: answers are compared for consistency only'; return; }
+    card.querySelector('.golden-note').textContent = 'golden question: scored against the certified definition';
+    g.innerHTML = `<details><summary>Governed answer (certified SQL from the business glossary) ▸</summary><pre>${esc(golden.sql)}</pre>${golden.error ? `<div class="err">${esc(golden.error)}</div>` : table(golden.columns, golden.rows)}</details>`;
+  });
+}
+$('#f').onsubmit = e => { e.preventDefault(); submit(); };
+init();
+</script>
+</body>
+</html>

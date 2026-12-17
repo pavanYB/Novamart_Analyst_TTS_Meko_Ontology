@@ -1,0 +1,755 @@
+[
+  {
+    "term": "Customer (novamart.novamart.customer)",
+    "description": "Core customer account information and lifecycle data.\n\nCertified business rules: A NovaMart customer. Rows with is_test_acct = true are internal QA/load-test accounts and must be excluded from every business metric. cust_status is a CRM flag (A=active profile, I=inactive, C=closed) and is NOT the definition of an active customer; see the Active Customer filter. region_id is the customer's home/billing region.",
+    "synonyms": [],
+    "certification": "partial",
+    "tables": [
+      "customer"
+    ],
+    "related_terms": [
+      "Product",
+      "Product Review",
+      "Promotion",
+      "Region",
+      "Sales Channel",
+      "Sales Order",
+      "Support Ticket"
+    ],
+    "columns": [
+      {
+        "name": "Customer Email",
+        "column": "email",
+        "description": "Records the customer's email address used for communication and account verification, formatted as a standard email string."
+      },
+      {
+        "name": "Customer ID",
+        "column": "cust_id",
+        "description": "Identifies the customer who placed the order, linked across product reviews, sales orders, and support tickets."
+      },
+      {
+        "name": "Customer Loyalty Tier",
+        "column": "loyalty_tier",
+        "description": "Classifies the customer into SILVER, GOLD, or PLATINUM loyalty program tiers."
+      },
+      {
+        "name": "Customer Name",
+        "column": "cust_nm",
+        "description": "Stores the customer's full name as textual data."
+      },
+      {
+        "name": "Customer Segment",
+        "column": "segment_cd",
+        "description": "Categorizes the customer as B2C, B2B, or VIP based on their segment code."
+      },
+      {
+        "name": "Customer Signup Date",
+        "column": "signup_dt",
+        "description": "Records the date the customer originally registered, formatted as YYYY-MM-DD."
+      },
+      {
+        "name": "Customer Status",
+        "column": "cust_status",
+        "description": "Indicates the current account status using single-character codes A, I, or C."
+      },
+      {
+        "name": "Is Test Account",
+        "column": "is_test_acct",
+        "description": "Flags whether the account is a test or production instance, with sample values of False or True."
+      }
+    ],
+    "sql_attributes": [
+      {
+        "name": "Active Customer",
+        "description": "A customer with at least one recognized order in the trailing 90 days. cust_status is a CRM flag and is NOT used.",
+        "expression": "SELECT c.*\nFROM novamart.customer c\nWHERE EXISTS (SELECT 1 FROM novamart.sales_order ao WHERE ao.cust_id = c.cust_id AND ao.order_status IN ('SHIPPED', 'DELIVERED', 'RETURNED') AND ao.order_ts >= CURRENT_DATE - 90)",
+        "certified": true
+      },
+      {
+        "name": "Active Customer Count",
+        "description": "Number of active customers right now (recognized order in the trailing 90 days). The 90-day window is part of the definition, so no period applies. Synonyms: active customers, active users.",
+        "expression": "SELECT COUNT(DISTINCT c.cust_id) AS active_customer_count\nFROM novamart.customer c\nWHERE c.is_test_acct = false\n  AND EXISTS (SELECT 1 FROM novamart.sales_order ao WHERE ao.cust_id = c.cust_id AND ao.order_status IN ('SHIPPED', 'DELIVERED', 'RETURNED') AND ao.order_ts >= CURRENT_DATE - 90)",
+        "certified": true
+      },
+      {
+        "name": "Customer Count",
+        "description": "Number of real (non-test) customers. With a period, counts customers who signed up in it. Synonyms: customers, customer base, signups, new customers.",
+        "expression": "SELECT COUNT(DISTINCT c.cust_id) AS customer_count\nFROM novamart.customer c\nWHERE c.is_test_acct = false",
+        "certified": true
+      },
+      {
+        "name": "Real Customer",
+        "description": "Excludes internal QA/load-test accounts (is_test_acct).",
+        "expression": "SELECT c.*\nFROM novamart.customer c\nWHERE c.is_test_acct = false",
+        "certified": true
+      }
+    ]
+  },
+  {
+    "term": "FX Rate",
+    "description": "Exchange rate information for currency conversion.\n\nCertified business rules: Daily currency conversion: amount_usd = amount_lcl * usd_per_unit, joined on currency_cd and rate_dt = the order date (CAST(order_ts AS DATE)).",
+    "synonyms": [],
+    "certification": "partial",
+    "tables": [
+      "fx_rate"
+    ],
+    "related_terms": [],
+    "columns": [
+      {
+        "name": "Currency Code",
+        "column": "currency_cd",
+        "description": "Identifies the monetary unit associated with the exchange rate record."
+      },
+      {
+        "name": "Rate Date",
+        "column": "rate_dt",
+        "description": "Records the specific date on which the exchange rate was captured."
+      },
+      {
+        "name": "USD Per Unit",
+        "column": "usd_per_unit",
+        "description": "Specifies the amount of USD equivalent to one unit of the given currency."
+      }
+    ],
+    "sql_attributes": []
+  },
+  {
+    "term": "Inventory Snapshot",
+    "description": "A record of inventory levels captured at a specific point in time.\n\nCertified business rules: Monthly inventory snapshots (1st of each month). Quantities are point-in-time balances: never sum across snapshot dates. Current inventory = the latest snapshot_dt only. Available units = on_hand_qty - reserved_qty.",
+    "synonyms": [],
+    "certification": "partial",
+    "tables": [
+      "inventory_snapshot"
+    ],
+    "related_terms": [
+      "Product",
+      "Warehouse"
+    ],
+    "columns": [
+      {
+        "name": "On Hand Quantity",
+        "column": "on_hand_qty",
+        "description": "The on_hand_qty column represents the total number of inventory units physically available in stock at the time of the snapshot."
+      },
+      {
+        "name": "Reserved Quantity",
+        "column": "reserved_qty",
+        "description": "The reserved_qty column indicates the number of inventory units allocated or set aside for pending orders at the time of the snapshot."
+      },
+      {
+        "name": "Snapshot Date",
+        "column": "snapshot_dt",
+        "description": "The snapshot_dt column records the calendar date when the inventory levels were captured, formatted as YYYY-MM-DD."
+      }
+    ],
+    "sql_attributes": [
+      {
+        "name": "Available Inventory Units",
+        "description": "Units available to sell right now: on hand minus reserved, from the latest snapshot only (snapshots are never summed across dates, so no period applies). Synonyms: inventory, stock, units available, stock on hand.",
+        "expression": "SELECT SUM(i.on_hand_qty - i.reserved_qty) AS available_units\nFROM novamart.inventory_snapshot i\nWHERE i.snapshot_dt = (SELECT MAX(snapshot_dt) FROM novamart.inventory_snapshot)",
+        "certified": true
+      },
+      {
+        "name": "Latest Inventory Snapshot",
+        "description": "Inventory rows are monthly balances; only the most recent snapshot is current.",
+        "expression": "SELECT i.*\nFROM novamart.inventory_snapshot i\nWHERE i.snapshot_dt = (SELECT MAX(snapshot_dt) FROM novamart.inventory_snapshot)",
+        "certified": true
+      }
+    ]
+  },
+  {
+    "term": "Payment",
+    "description": "A payment transaction record.\n\nCertified business rules: Payment attempts. Includes FAILED retries and VOIDED authorizations; only CAPTURED rows are money received. Amounts are local currency and include tax and shipping. Do not use payments for revenue; use Net Revenue.",
+    "synonyms": [],
+    "certification": "partial",
+    "tables": [
+      "payment"
+    ],
+    "related_terms": [
+      "Sales Order"
+    ],
+    "columns": [
+      {
+        "name": "Pay Amount LCL",
+        "column": "pay_amt_lcl",
+        "description": "The payment amount in the local currency of the transaction."
+      },
+      {
+        "name": "Payment ID",
+        "column": "payment_id",
+        "description": "A unique identifier for each payment transaction in the system."
+      },
+      {
+        "name": "Pay Method",
+        "column": "pay_method",
+        "description": "The payment method used for the transaction, such as credit card, PayPal, gift card, or wire transfer."
+      },
+      {
+        "name": "Pay Status",
+        "column": "pay_status",
+        "description": "The current status of the payment, indicating whether it was captured, failed, or voided."
+      },
+      {
+        "name": "Pay Timestamp",
+        "column": "pay_ts",
+        "description": "The timestamp indicating when the payment transaction occurred in YYYY-MM-DD HH:MM:SS format."
+      }
+    ],
+    "sql_attributes": []
+  },
+  {
+    "term": "Product",
+    "description": "Core product information and pricing.",
+    "synonyms": [],
+    "certification": "pending",
+    "tables": [
+      "product"
+    ],
+    "related_terms": [
+      "Customer (novamart.novamart.customer)",
+      "Inventory Snapshot",
+      "Product Category",
+      "Product Review",
+      "Sales Order",
+      "Sales Order Line",
+      "Warehouse"
+    ],
+    "columns": [
+      {
+        "name": "Discontinued Flag",
+        "column": "discontinued_flg",
+        "description": "A flag indicating whether the product has been discontinued, with Y meaning yes and N meaning no."
+      },
+      {
+        "name": "Launch Date",
+        "column": "launch_dt",
+        "description": "The date when the product was first made available for sale in YYYY-MM-DD format."
+      },
+      {
+        "name": "List Price USD",
+        "column": "list_price_usd",
+        "description": "The standard retail price of the product in US dollars."
+      },
+      {
+        "name": "Product ID",
+        "column": "prod_id",
+        "description": "A unique numeric identifier for each product in the catalog."
+      },
+      {
+        "name": "Product Name",
+        "column": "prod_nm",
+        "description": "The full business name assigned to each product model."
+      },
+      {
+        "name": "SKU",
+        "column": "sku",
+        "description": "A text-based stock keeping unit used to identify and track specific product variants."
+      },
+      {
+        "name": "Standard Cost USD",
+        "column": "std_cost_usd",
+        "description": "The standard unit cost of the product in US dollars."
+      }
+    ],
+    "sql_attributes": []
+  },
+  {
+    "term": "Product Category",
+    "description": "Represents business categories such as Wearables, Electronics, Decor, Men, and Beauty.\n\nCertified business rules: Two-level category hierarchy. Rows with parent_cat_id IS NULL are top-level categories (Electronics, Home & Kitchen, Apparel, Sports & Outdoors, Beauty); products point at the leaf sub-category, so roll up through parent_cat_id for top-level reporting.",
+    "synonyms": [],
+    "certification": "partial",
+    "tables": [
+      "product_category"
+    ],
+    "related_terms": [
+      "Product"
+    ],
+    "columns": [
+      {
+        "name": "Category Name",
+        "column": "cat_nm",
+        "description": "The textual name of the product category, representing business categories such as Wearables, Electronics, Decor, Men, and Beauty."
+      },
+      {
+        "name": "parentCatId",
+        "column": "parent_cat_id",
+        "description": "Identifies the parent category to which a product belongs within a hierarchical structure, referencing a higher-level category."
+      }
+    ],
+    "sql_attributes": []
+  },
+  {
+    "term": "Product Review",
+    "description": "Customer feedback on a product or service",
+    "synonyms": [],
+    "certification": "pending",
+    "tables": [
+      "product_review"
+    ],
+    "related_terms": [
+      "Customer (novamart.novamart.customer)",
+      "Product"
+    ],
+    "columns": [
+      {
+        "name": "Is Verified Purchase",
+        "column": "is_verified_purchase",
+        "description": "A flag indicating whether the reviewer purchased the item through the verified channel."
+      },
+      {
+        "name": "Rating",
+        "column": "rating",
+        "description": "The star rating (1 to 5) assigned by a customer to a product or service."
+      },
+      {
+        "name": "Review ID",
+        "column": "review_id",
+        "description": "A unique identifier for each customer review record in the database."
+      },
+      {
+        "name": "Review Timestamp",
+        "column": "review_ts",
+        "description": "The exact date and time when the review was submitted."
+      }
+    ],
+    "sql_attributes": []
+  },
+  {
+    "term": "Promotion",
+    "description": "A promotional offer with its discount details and validity period.",
+    "synonyms": [],
+    "certification": "pending",
+    "tables": [
+      "promotion"
+    ],
+    "related_terms": [
+      "Customer (novamart.novamart.customer)",
+      "Region",
+      "Sales Channel",
+      "Sales Order"
+    ],
+    "columns": [
+      {
+        "name": "discPct",
+        "column": "disc_pct",
+        "description": "Specifies the discount percentage applied to an order."
+      },
+      {
+        "name": "End Date",
+        "column": "end_dt",
+        "description": "Indicates the date when the promotion expires in YYYY-MM-DD format."
+      },
+      {
+        "name": "Promo Code",
+        "column": "promo_cd",
+        "description": "Provides a text code that uniquely identifies each promotional offer."
+      },
+      {
+        "name": "Promo ID",
+        "column": "promo_id",
+        "description": "Identifies the promotional offer referenced in a sales order."
+      },
+      {
+        "name": "Promo Type",
+        "column": "promo_type",
+        "description": "Classifies the promotion as a percentage discount, buy-one-get-one, or free shipping offer."
+      },
+      {
+        "name": "Start Date",
+        "column": "start_dt",
+        "description": "Indicates the date when the promotion becomes active in YYYY-MM-DD format."
+      }
+    ],
+    "sql_attributes": []
+  },
+  {
+    "term": "Refund",
+    "description": "A refund transaction processed in the system.\n\nCertified business rules: Money returned to customers, in the original order's local currency, tied to an order line. Refunds reduce Net Revenue of the original order (attributed to the order date).",
+    "synonyms": [],
+    "certification": "partial",
+    "tables": [
+      "refund"
+    ],
+    "related_terms": [
+      "Sales Order"
+    ],
+    "columns": [
+      {
+        "name": "Refund Amount Local",
+        "column": "refund_amt_lcl",
+        "description": "The monetary amount of the refund in the local currency associated with the transaction."
+      },
+      {
+        "name": "Refund ID",
+        "column": "refund_id",
+        "description": "A unique identifier for each refund transaction processed in the system."
+      },
+      {
+        "name": "Refund Reason Code",
+        "column": "reason_cd",
+        "description": "A categorical code indicating the business reason for the refund, such as damaged goods or incorrect item."
+      },
+      {
+        "name": "Refund Timestamp",
+        "column": "refund_ts",
+        "description": "The exact date and time when the refund was recorded in the database."
+      }
+    ],
+    "sql_attributes": [
+      {
+        "name": "Return Rate",
+        "description": "Share of recognized orders with at least one refund (a fraction between 0 and 1). Synonyms: refund rate, returns.",
+        "expression": "SELECT ROUND(COUNT(DISTINCT orf.order_id)::numeric / NULLIF(COUNT(DISTINCT o.order_id), 0), 4) AS return_rate\nFROM novamart.sales_order o\nJOIN novamart.customer c ON c.cust_id = o.cust_id\nLEFT JOIN novamart.refund orf ON orf.order_id = o.order_id\nWHERE o.order_status IN ('SHIPPED', 'DELIVERED', 'RETURNED') AND c.is_test_acct = false",
+        "certified": true
+      }
+    ]
+  },
+  {
+    "term": "Region",
+    "description": "Sales region details and geographic grouping",
+    "synonyms": [],
+    "certification": "pending",
+    "tables": [
+      "ref_region"
+    ],
+    "related_terms": [
+      "Customer (novamart.novamart.customer)",
+      "Promotion",
+      "Sales Channel",
+      "Sales Order",
+      "Warehouse"
+    ],
+    "columns": [
+      {
+        "name": "Country Code",
+        "column": "country_cd",
+        "description": null
+      },
+      {
+        "name": "Region ID",
+        "column": "region_id",
+        "description": null
+      },
+      {
+        "name": "Region Name",
+        "column": "region_nm",
+        "description": null
+      },
+      {
+        "name": "Sales Territory",
+        "column": "sales_territory",
+        "description": null
+      }
+    ],
+    "sql_attributes": []
+  },
+  {
+    "term": "Sales Channel",
+    "description": "Represents the different distribution methods through which products are sold.",
+    "synonyms": [],
+    "certification": "pending",
+    "tables": [
+      "ref_channel"
+    ],
+    "related_terms": [
+      "Customer (novamart.novamart.customer)",
+      "Promotion",
+      "Region",
+      "Sales Order"
+    ],
+    "columns": [
+      {
+        "name": "Channel Code",
+        "column": "channel_cd",
+        "description": "A short text code representing the type of sales channel, such as Web, Marketplace, App, or Store."
+      },
+      {
+        "name": "Channel Description",
+        "column": "channel_desc",
+        "description": "A human-readable description that maps channel codes like WEB to terms like Website."
+      },
+      {
+        "name": "Channel ID",
+        "column": "channel_id",
+        "description": "A unique numeric identifier that distinguishes each sales channel used in the distribution network."
+      }
+    ],
+    "sql_attributes": []
+  },
+  {
+    "term": "Sales Order",
+    "description": "A single sales transaction record capturing order details, financial totals, and lifecycle state.\n\nCertified business rules: A customer order. Amounts on the order header (total_amt, tax_amt, shipping_fee) are in the order's LOCAL currency (currency_cd) and total_amt INCLUDES tax and shipping, so never use total_amt for revenue. An order is RECOGNIZED (counts toward revenue, AOV and order counts) only when order_status is SHIPPED, DELIVERED or RETURNED and the customer is not a test account. PENDING/PAID are not yet recognized and CANCELLED never is. The sales region of an order is its ship-to region (ship_region_id), not the customer's home region. Fiscal years start on February 1 and are named by the calendar year they start in: FY2026 = 2026-02-01 .. 2027-01-31.",
+    "synonyms": [],
+    "certification": "partial",
+    "tables": [
+      "sales_order"
+    ],
+    "related_terms": [
+      "Customer (novamart.novamart.customer)",
+      "Payment",
+      "Product",
+      "Promotion",
+      "Refund",
+      "Region",
+      "Sales Channel",
+      "Sales Order Line",
+      "Shipment",
+      "Support Ticket",
+      "Warehouse"
+    ],
+    "columns": [
+      {
+        "name": "Currency Code",
+        "column": "currency_cd",
+        "description": "Specifies the monetary currency code used for the order's financial totals."
+      },
+      {
+        "name": "Order ID",
+        "column": "order_id",
+        "description": "Identifies the unique sales transaction record within the system."
+      },
+      {
+        "name": "Order Status",
+        "column": "order_status",
+        "description": "Indicates the current lifecycle state of the order, such as SHIPPED, DELIVERED, or CANCELLED."
+      },
+      {
+        "name": "Order Timestamp",
+        "column": "order_ts",
+        "description": "Records the exact date and time when the customer placed the order."
+      },
+      {
+        "name": "Shipping Fee",
+        "column": "shipping_fee",
+        "description": "Records the shipping cost charged for the order."
+      },
+      {
+        "name": "Tax Amount",
+        "column": "tax_amt",
+        "description": "Records the tax amount calculated and applied to the order."
+      },
+      {
+        "name": "Total Amount",
+        "column": "total_amt",
+        "description": "Represents the total monetary amount of the order, inclusive of all items and fees."
+      }
+    ],
+    "sql_attributes": [
+      {
+        "name": "Average Order Value (USD)",
+        "description": "Net Revenue (USD) divided by the number of recognized orders. Synonyms: AOV, average basket, average order size.",
+        "expression": "SELECT ROUND(SUM((l.qty * l.unit_price_lcl - l.line_disc_lcl - COALESCE(lr.refund_amt_lcl, 0)) * fx.usd_per_unit) / NULLIF(COUNT(DISTINCT o.order_id), 0), 2) AS aov_usd\nFROM novamart.sales_order_line l\nJOIN novamart.sales_order o ON o.order_id = l.order_id\nLEFT JOIN (SELECT line_id, SUM(refund_amt_lcl) AS refund_amt_lcl FROM novamart.refund GROUP BY line_id) lr ON lr.line_id = l.line_id\nJOIN novamart.customer c ON c.cust_id = o.cust_id\nJOIN novamart.fx_rate fx ON fx.currency_cd = o.currency_cd AND fx.rate_dt = CAST(o.order_ts AS DATE)\nWHERE o.order_status IN ('SHIPPED', 'DELIVERED', 'RETURNED') AND c.is_test_acct = false",
+        "certified": true
+      },
+      {
+        "name": "Fiscal Year and Quarter",
+        "description": "NovaMart fiscal calendar: the fiscal year starts February 1 and is named by the calendar year it starts in. Shift the date back one month, then take the calendar year/quarter. FY2026 Q3 = 2026-08-01 .. 2026-10-31.",
+        "expression": "SELECT EXTRACT(YEAR FROM o.order_ts - INTERVAL '1 month') AS fiscal_year,\n       EXTRACT(QUARTER FROM o.order_ts - INTERVAL '1 month') AS fiscal_quarter\nFROM novamart.sales_order o",
+        "certified": true
+      },
+      {
+        "name": "Recognized Order",
+        "description": "Orders that count in business reporting: status SHIPPED, DELIVERED or RETURNED, placed by a non-test customer. PENDING/PAID are not yet recognized; CANCELLED never is.",
+        "expression": "SELECT o.*\nFROM novamart.sales_order o\nJOIN novamart.customer c ON c.cust_id = o.cust_id\nWHERE o.order_status IN ('SHIPPED', 'DELIVERED', 'RETURNED') AND c.is_test_acct = false",
+        "certified": true
+      },
+      {
+        "name": "Recognized Order Count",
+        "description": "Number of recognized orders. Synonyms: orders, number of orders, order volume.",
+        "expression": "SELECT COUNT(DISTINCT o.order_id) AS order_count\nFROM novamart.sales_order o\nJOIN novamart.customer c ON c.cust_id = o.cust_id\nWHERE o.order_status IN ('SHIPPED', 'DELIVERED', 'RETURNED') AND c.is_test_acct = false",
+        "certified": true
+      }
+    ]
+  },
+  {
+    "term": "Sales Order Line",
+    "description": "Line items within a sales order transaction.\n\nCertified business rules: One product line on an order. unit_price_lcl and line_disc_lcl are in the order's local currency. Line net amount = qty * unit_price_lcl - line_disc_lcl, converted to USD with fx_rate on the order date, minus any refund on that line. This is the basis of all revenue metrics.",
+    "synonyms": [],
+    "certification": "partial",
+    "tables": [
+      "sales_order_line"
+    ],
+    "related_terms": [
+      "Product",
+      "Sales Order"
+    ],
+    "columns": [
+      {
+        "name": "lineDiscLcl",
+        "column": "line_disc_lcl",
+        "description": null
+      },
+      {
+        "name": "Quantity",
+        "column": "qty",
+        "description": null
+      },
+      {
+        "name": "unitPriceLcl",
+        "column": "unit_price_lcl",
+        "description": null
+      }
+    ],
+    "sql_attributes": [
+      {
+        "name": "Gross Margin (USD)",
+        "description": "Net Revenue (USD) minus standard cost of goods (qty * product standard cost). Synonyms: GM, margin, profit.",
+        "expression": "SELECT ROUND(SUM((l.qty * l.unit_price_lcl - l.line_disc_lcl - COALESCE(lr.refund_amt_lcl, 0)) * fx.usd_per_unit - l.qty * p.std_cost_usd), 2) AS gross_margin_usd\nFROM novamart.sales_order_line l\nJOIN novamart.sales_order o ON o.order_id = l.order_id\nLEFT JOIN (SELECT line_id, SUM(refund_amt_lcl) AS refund_amt_lcl FROM novamart.refund GROUP BY line_id) lr ON lr.line_id = l.line_id\nJOIN novamart.product p ON p.prod_id = l.prod_id\nJOIN novamart.customer c ON c.cust_id = o.cust_id\nJOIN novamart.fx_rate fx ON fx.currency_cd = o.currency_cd AND fx.rate_dt = CAST(o.order_ts AS DATE)\nWHERE o.order_status IN ('SHIPPED', 'DELIVERED', 'RETURNED') AND c.is_test_acct = false",
+        "certified": true
+      },
+      {
+        "name": "Net Revenue (USD)",
+        "description": "Official revenue: line net amount (qty * unit price - line discount - refunds on the line), converted to USD at the order-date fx rate, over recognized orders. Excludes tax, shipping, cancelled/pending orders and test accounts. Synonyms: revenue, sales, net sales, turnover, total revenue.",
+        "expression": "SELECT ROUND(SUM((l.qty * l.unit_price_lcl - l.line_disc_lcl - COALESCE(lr.refund_amt_lcl, 0)) * fx.usd_per_unit), 2) AS net_revenue_usd\nFROM novamart.sales_order_line l\nJOIN novamart.sales_order o ON o.order_id = l.order_id\nLEFT JOIN (SELECT line_id, SUM(refund_amt_lcl) AS refund_amt_lcl FROM novamart.refund GROUP BY line_id) lr ON lr.line_id = l.line_id\nJOIN novamart.customer c ON c.cust_id = o.cust_id\nJOIN novamart.fx_rate fx ON fx.currency_cd = o.currency_cd AND fx.rate_dt = CAST(o.order_ts AS DATE)\nWHERE o.order_status IN ('SHIPPED', 'DELIVERED', 'RETURNED') AND c.is_test_acct = false",
+        "certified": true
+      }
+    ]
+  },
+  {
+    "term": "Shipment",
+    "description": "A record of goods dispatched and delivered via a shipping carrier.\n\nCertified business rules: Outbound shipment of an order from a warehouse. A delivery is LATE when delivered_ts is more than 5 days after shipped_ts (carrier SLA). Shipments without delivered_ts are in transit.",
+    "synonyms": [],
+    "certification": "partial",
+    "tables": [
+      "shipment"
+    ],
+    "related_terms": [
+      "Sales Order",
+      "Warehouse"
+    ],
+    "columns": [
+      {
+        "name": "Carrier Code",
+        "column": "carrier_cd",
+        "description": null
+      },
+      {
+        "name": "Delivered Timestamp",
+        "column": "delivered_ts",
+        "description": null
+      },
+      {
+        "name": "Ship Cost USD",
+        "column": "ship_cost_usd",
+        "description": null
+      },
+      {
+        "name": "Shipment ID",
+        "column": "shipment_id",
+        "description": null
+      },
+      {
+        "name": "Shipped Timestamp",
+        "column": "shipped_ts",
+        "description": null
+      }
+    ],
+    "sql_attributes": [
+      {
+        "name": "Delivered Shipment",
+        "description": "Shipments that have been delivered (in-transit shipments have no delivered_ts).",
+        "expression": "SELECT s.*\nFROM novamart.shipment s\nWHERE s.delivered_ts IS NOT NULL",
+        "certified": true
+      },
+      {
+        "name": "Late Delivery Rate",
+        "description": "Share of delivered shipments delivered more than 5 days after shipping (a fraction between 0 and 1), attributed to the ship date. Synonyms: late deliveries, SLA misses, late shipments.",
+        "expression": "SELECT ROUND(AVG(CASE WHEN s.delivered_ts > s.shipped_ts + INTERVAL '5 days' THEN 1.0 ELSE 0.0 END), 4) AS late_delivery_rate\nFROM novamart.shipment s\nWHERE s.delivered_ts IS NOT NULL",
+        "certified": true
+      }
+    ]
+  },
+  {
+    "term": "Support Ticket",
+    "description": "A support ticket submitted to the customer service team.\n\nCertified business rules: Customer support tickets. CSAT is collected only after resolution: average csat_score over tickets with ticket_status = 'RESOLVED' and a non-null score.",
+    "synonyms": [],
+    "certification": "partial",
+    "tables": [
+      "support_ticket"
+    ],
+    "related_terms": [
+      "Customer (novamart.novamart.customer)",
+      "Sales Order"
+    ],
+    "columns": [
+      {
+        "name": "CSAT Score",
+        "column": "csat_score",
+        "description": "Records the customer satisfaction score from 1 to 5, where higher values indicate greater satisfaction with the support interaction."
+      },
+      {
+        "name": "Opened Timestamp",
+        "column": "opened_ts",
+        "description": "Records the exact date and time when the support ticket was initially created."
+      },
+      {
+        "name": "Priority Code",
+        "column": "priority_cd",
+        "description": "Represents the urgency level of the ticket, where P1 indicates the highest priority and lower codes indicate lower urgency."
+      },
+      {
+        "name": "Resolved Timestamp",
+        "column": "resolved_ts",
+        "description": "Records the exact date and time when the support ticket was resolved or closed."
+      },
+      {
+        "name": "Ticket ID",
+        "column": "ticket_id",
+        "description": "Identifies the unique support ticket record in the system."
+      },
+      {
+        "name": "Ticket Status",
+        "column": "ticket_status",
+        "description": "Describes the current lifecycle state of the ticket, such as OPEN, PENDING, RESOLVED, or CLOSED_NO_ACTION."
+      }
+    ],
+    "sql_attributes": [
+      {
+        "name": "CSAT",
+        "description": "Average customer satisfaction score (1-5) on resolved tickets that have a score. Synonyms: customer satisfaction, satisfaction score.",
+        "expression": "SELECT ROUND(AVG(t.csat_score), 2) AS csat\nFROM novamart.support_ticket t\nWHERE t.ticket_status = 'RESOLVED' AND t.csat_score IS NOT NULL",
+        "certified": true
+      },
+      {
+        "name": "Rated Resolved Ticket",
+        "description": "CSAT is only collected after resolution.",
+        "expression": "SELECT t.*\nFROM novamart.support_ticket t\nWHERE t.ticket_status = 'RESOLVED' AND t.csat_score IS NOT NULL",
+        "certified": true
+      }
+    ]
+  },
+  {
+    "term": "Warehouse",
+    "description": "A physical location where inventory is stored and managed.",
+    "synonyms": [],
+    "certification": "pending",
+    "tables": [
+      "warehouse"
+    ],
+    "related_terms": [
+      "Inventory Snapshot",
+      "Product",
+      "Region",
+      "Sales Order",
+      "Shipment"
+    ],
+    "columns": [
+      {
+        "name": "Warehouse Code",
+        "column": "wh_cd",
+        "description": null
+      },
+      {
+        "name": "Warehouse ID",
+        "column": "warehouse_id",
+        "description": null
+      },
+      {
+        "name": "Warehouse Name",
+        "column": "wh_nm",
+        "description": null
+      }
+    ],
+    "sql_attributes": []
+  }
+]

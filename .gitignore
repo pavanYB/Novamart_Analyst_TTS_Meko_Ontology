@@ -1,0 +1,15 @@
+# Secrets
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Local YugabyteDB install and data
+yugabyte-*/
+ybdata/
+ybdata.old/
+
+# OS
+.DS_Store
